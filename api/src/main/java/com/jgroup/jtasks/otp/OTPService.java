@@ -1,5 +1,6 @@
 package com.jgroup.jtasks.otp;
 
+import com.jgroup.jtasks.commons.EmailService;
 import com.jgroup.jtasks.users.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +21,7 @@ public class OTPService {
     @Value("${app.otp.expiration}")
     private Duration otpExpiresAt;
 
+    private final EmailService emailService;
     private final OTPRepository otpRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -38,18 +40,16 @@ public class OTPService {
         otp.setExpiresAt(now.plus(otpExpiresAt));
         otpRepository.save(otp);
         log.info("OTP Generate: {}", code);
-        send(code);
+        send(user.getEmail(), code);
     }
 
 
     private String generateCode() {
-        StringBuilder code = new StringBuilder(6);
-        for (int i = 0; i < 6; i++)
-            code.append(secureRandom.nextInt(10));
-        return code.toString();
+        return String.format("%06d", secureRandom.nextInt(1_000_000));
     }
 
-    private void send(String code) {
+    private void send(String recipient, String code) {
+        emailService.sendOtpEmail(recipient, code);
         log.info("OTP sent");
     }
 
