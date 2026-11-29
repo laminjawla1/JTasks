@@ -45,6 +45,30 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(res);
     }
 
+    @ExceptionHandler(InvalidOTPException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidOTPException(InvalidOTPException e, HttpServletRequest req) {
+        var res = ApiErrorResponse.builder()
+                .status(HttpStatus.BAD_REQUEST)
+                .errors(Map.of("message", e.getMessage()))
+                .timestamp(Instant.now())
+                .path(req.getRequestURI())
+                .build();
+        log.error("Error:", e);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
+    }
+
+    @ExceptionHandler(ResendCooldownException.class)
+    public ResponseEntity<ApiErrorResponse> handleResendCooldownException(ResendCooldownException e, HttpServletRequest req) {
+        var res = ApiErrorResponse.builder()
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .errors(Map.of("message", e.getMessage()))
+                .timestamp(Instant.now())
+                .path(req.getRequestURI())
+                .build();
+        log.error("Error:", e);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(res);
+    }
+
     @ExceptionHandler(EntityExistsException.class)
     public ResponseEntity<ApiErrorResponse> handleEntityExistsException(EntityExistsException e, HttpServletRequest request) {
         log.info("Handling user already exist");

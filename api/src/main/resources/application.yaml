@@ -43,6 +43,7 @@ app:
   otp:
     expiration: 5m
     max-tries: 3
+    resend-cooldown: 60s
 
   mail:
     from: ${JTASKS_MAIL_USERNAME}

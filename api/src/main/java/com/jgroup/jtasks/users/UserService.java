@@ -2,6 +2,7 @@ package com.jgroup.jtasks.users;
 
 import com.jgroup.jtasks.authorization.roles.Role;
 import com.jgroup.jtasks.commons.EmailNormalizer;
+import com.jgroup.jtasks.commons.InvalidOTPException;
 import com.jgroup.jtasks.commons.MembershipStatus;
 import com.jgroup.jtasks.commons.MessageResponse;
 import com.jgroup.jtasks.jwt.JwtService;
@@ -132,7 +133,7 @@ public class UserService {
         return memberships.stream().map(WorkspaceMember::response).toList();
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = InvalidOTPException.class)
     public MessageResponse verifyEmail(User currentUser, VerifyEmailRequest request) {
         User user = userRepository.findById(currentUser.getId())
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
@@ -143,16 +144,15 @@ public class UserService {
 
         OTP otp = otpRepository.findFirstByUserIdOrderByCreatedAtDesc(user.getId())
                 .orElseThrow(() -> new EntityNotFoundException("OTP not found"));
-        log.info("findFirstByUserIdOrderByCreatedAtDesc: {}", otp.getId());
 
         String otpErrorMsg = "The provided code is invalid. Please enter a valid code.";
-        if (otp.isUsed() || !otp.isValid() || !(otp.getTries() < maxTries)) {
-            throw new SecurityException(otpErrorMsg);
+        if (!otp.isValid() || otp.getTries() >= maxTries) {
+            throw new InvalidOTPException(otpErrorMsg);
         }
 
         if (!passwordEncoder.matches(request.code(), otp.getCodeHash())) {
             otp.setTries(otp.getTries() + 1);
-            throw new SecurityException(otpErrorMsg);
+            throw new InvalidOTPException(otpErrorMsg);
         }
 
         user.setEmailVerified(true);
