@@ -7,5 +7,6 @@ public record LoginResponse(
         UUID id,
         String firstName,
         String lastName,
-        String email
+        String email,
+        Boolean emailVerified
 ) { }

@@ -1,16 +1,23 @@
 package com.jgroup.jtasks.users;
 
 import com.jgroup.jtasks.authorization.roles.Role;
+import com.jgroup.jtasks.commons.EmailNormalizer;
 import com.jgroup.jtasks.commons.MembershipStatus;
+import com.jgroup.jtasks.commons.MessageResponse;
 import com.jgroup.jtasks.jwt.JwtService;
-import com.jgroup.jtasks.workspaces.repositories.WorkspaceMemberRepository;
+import com.jgroup.jtasks.otp.OTP;
+import com.jgroup.jtasks.otp.OTPRepository;
+import com.jgroup.jtasks.otp.OTPService;
 import com.jgroup.jtasks.workspaces.domains.WorkspaceMember;
 import com.jgroup.jtasks.workspaces.dto.WorkspaceMemberResponse;
+import com.jgroup.jtasks.workspaces.repositories.WorkspaceMemberRepository;
 import com.jgroup.jtasks.workspaces.repositories.WorkspaceRepository;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -21,17 +28,20 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
+    @Value("${app.otp.max-tries}")
+    private int maxTries;
 
+    private final OTPService otpService;
     private final JwtService jwtService;
+    private final OTPRepository otpRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final WorkspaceRepository workspaceRepository;
@@ -40,23 +50,27 @@ public class UserService {
 
     @Transactional
     public UserResponse createUser(UserRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
+        String email = EmailNormalizer.normalize(request.email());
+        if (userRepository.existsByEmail(email)) {
             throw new EntityExistsException("User with this email already exist");
         }
         User user = new User();
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
-        user.setEmail(request.email());
+        user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setStatus(Status.ACTIVE);
         user = userRepository.save(user);
+
+        otpService.generate(user);
         return user.response();
     }
 
     public LoginResponse login(@Valid LoginRequest req) {
         try {
+            String email = EmailNormalizer.normalize(req.email());
             Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(req.email(), req.password())
+                    new UsernamePasswordAuthenticationToken(email, req.password())
             );
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -65,7 +79,7 @@ public class UserService {
             assert user != null;
 
             String jwt = jwtService.generate(user);
-            return new LoginResponse(jwt, user.getId(), user.getFirstName(), user.getLastName(), user.getEmail());
+            return new LoginResponse(jwt, user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(), user.getEmailVerified());
         } catch (BadCredentialsException _) {
             throw new SecurityException("Invalid email or password");
         }
@@ -116,5 +130,41 @@ public class UserService {
         }
         var memberships = workspaceMemberRepository.findAllByUserIdAndStatusEquals(userId, MembershipStatus.ACTIVE);
         return memberships.stream().map(WorkspaceMember::response).toList();
+    }
+
+    @Transactional
+    public MessageResponse verifyEmail(User currentUser, VerifyEmailRequest request) {
+        User user = userRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        if (user.getEmailVerified()) {
+            throw new SecurityException("Email is already verified");
+        }
+
+        OTP otp = otpRepository.findFirstByUserIdOrderByCreatedAtDesc(user.getId())
+                .orElseThrow(() -> new EntityNotFoundException("OTP not found"));
+        log.info("findFirstByUserIdOrderByCreatedAtDesc: {}", otp.getId());
+
+        if (otp.isUsed() || !otp.isValid() || !(otp.getTries() < maxTries)) {
+            throw new SecurityException("The provided code is invalid. Please enter a valid code");
+        }
+
+        if (!passwordEncoder.matches(request.code(), otp.getCodeHash())) {
+            otp.setTries(otp.getTries() + 1);
+            throw new SecurityException("Invalid otp.");
+        }
+
+        user.setEmailVerified(true);
+        otp.setUsed(true);
+        return new MessageResponse("Email verified successfully");
+    }
+
+
+    @Transactional
+    public MessageResponse resendVerification(User currentUser) {
+        User user = userRepository.findById(currentUser.getId())
+            .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        otpService.resend(user);
+        return new MessageResponse("Verification code sent successfully");
     }
 }

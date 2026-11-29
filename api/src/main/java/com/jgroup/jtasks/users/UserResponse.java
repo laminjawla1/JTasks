@@ -8,6 +8,7 @@ public record UserResponse(
     String firstName,
     String lastName,
     String email,
+    Boolean emailVerified,
     Status status,
     Instant createdAt,
     Instant updatedAt) {

@@ -1,5 +1,6 @@
 package com.jgroup.jtasks.users;
 
+import com.jgroup.jtasks.commons.MessageResponse;
 import com.jgroup.jtasks.workspaces.dto.WorkspaceMemberResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -48,4 +50,13 @@ public class UserController {
         return ResponseEntity.ok(userService.getAuthorities(userId, workspaceSlug));
     }
 
+    @PatchMapping("/verify-email")
+    public ResponseEntity<MessageResponse> verifyEmail(@AuthenticationPrincipal User currentUser, @Valid @RequestBody VerifyEmailRequest request) {
+        return ResponseEntity.ok(userService.verifyEmail(currentUser, request));
+    }
+
+    @PostMapping("/resend-verification")
+    public ResponseEntity<MessageResponse> resendVerification(@AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(userService.resendVerification(currentUser));
+    }
 }

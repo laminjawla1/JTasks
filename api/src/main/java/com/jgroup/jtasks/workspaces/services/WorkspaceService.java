@@ -6,12 +6,9 @@ import com.jgroup.jtasks.authorization.roles.*;
 import com.jgroup.jtasks.commons.MembershipStatus;
 import com.jgroup.jtasks.users.User;
 import com.jgroup.jtasks.users.UserRepository;
-import com.jgroup.jtasks.workspaces.dto.WorkspaceMemberResponse;
-import com.jgroup.jtasks.workspaces.dto.WorkspaceSettingResponse;
+import com.jgroup.jtasks.workspaces.dto.*;
 import com.jgroup.jtasks.workspaces.enums.WorkspaceStatus;
 import com.jgroup.jtasks.workspaces.domains.Workspace;
-import com.jgroup.jtasks.workspaces.dto.WorkspaceRequest;
-import com.jgroup.jtasks.workspaces.dto.WorkspaceResponse;
 import com.jgroup.jtasks.workspaces.repositories.WorkspaceMemberRepository;
 import com.jgroup.jtasks.workspaces.domains.WorkspaceMember;
 import com.jgroup.jtasks.workspaces.repositories.WorkspaceRepository;
@@ -154,7 +151,21 @@ public class WorkspaceService {
         return List.of(new AuditLogResponse());
     }
 
-    public List<WorkspaceSettingResponse> getSettings(User currentUser, UUID workspaceId) {
-        return List.of(new WorkspaceSettingResponse());
+    @Transactional
+    public WorkspaceMemberResponse inviteMember(User currentUser, UUID workspaceId, @Valid WorkspaceInviteRequest request) {
+        User user = userRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        if (!userRepository.existsByEmail(request.email())) {
+            throw new EntityNotFoundException("User not registered");
+        }
+
+        Workspace workspace = workspaceRepository.findByUserAndId(user.getId(), workspaceId)
+                .orElseThrow(() -> new EntityNotFoundException("Workspace not found"));
+
+        if (workspaceMemberRepository.existsByWorkspaceIdAndUser_EmailIgnoreCase(workspace.getId(), request.email())) {
+            throw new EntityExistsException("This user already exist in the current workspace");
+        }
+        return null;
     }
 }

@@ -47,6 +47,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(EntityExistsException.class)
     public ResponseEntity<ApiErrorResponse> handleEntityExistsException(EntityExistsException e, HttpServletRequest request) {
+        log.info("Handling user already exist");
         ApiErrorResponse res = ApiErrorResponse.builder()
                 .status(HttpStatus.CONFLICT)
                 .errors(Map.of("message", e.getMessage()))

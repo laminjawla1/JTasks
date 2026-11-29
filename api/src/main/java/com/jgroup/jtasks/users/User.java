@@ -31,6 +31,9 @@ public class User extends BaseEntity implements UserDetails {
     private String email;
 
     @Column(nullable = false)
+    private Boolean emailVerified = false;
+
+    @Column(nullable = false)
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -47,7 +50,7 @@ public class User extends BaseEntity implements UserDetails {
     private Set<Project> projects = new HashSet<>();
 
     public UserResponse response() {
-        return new UserResponse(getId(), firstName, lastName, email, status, getCreatedAt(), getUpdatedAt());
+        return new UserResponse(getId(), firstName, lastName, email, emailVerified, status, getCreatedAt(), getUpdatedAt());
     }
 
     @Override
@@ -81,8 +84,4 @@ public class User extends BaseEntity implements UserDetails {
         return UserDetails.super.isEnabled();
     }
 
-    public String log() {
-        String fullName = firstName + " " + lastName;
-        return "(%s - %s - %s)".formatted(getId(), fullName, email);
-    }
 }

@@ -2,6 +2,9 @@ package com.jgroup.jtasks.workspaces.repositories;
 
 import com.jgroup.jtasks.commons.MembershipStatus;
 import com.jgroup.jtasks.workspaces.domains.WorkspaceMember;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -27,4 +30,6 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
         WHERE workspace.id = :workspaceId AND membership.status = :status
     """)
     List<WorkspaceMember> findAllByWorkspaceId(UUID workspaceId, MembershipStatus status);
+
+    boolean existsByWorkspaceIdAndUser_EmailIgnoreCase(UUID id, @NotNull @NotBlank @Email String email);
 }

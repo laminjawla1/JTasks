@@ -40,11 +40,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext()
                         .setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user, null, authorities));
             } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
-                res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                res.setContentType("application/json");
-                res.getWriter().write("""
-                        { "message": "Invalid or expired token" }
-                """);
+                SecurityContextHolder.clearContext();
+                log.debug("Invalid JWT: {}", e.getMessage());
             }
         }
         chain.doFilter(req, res);

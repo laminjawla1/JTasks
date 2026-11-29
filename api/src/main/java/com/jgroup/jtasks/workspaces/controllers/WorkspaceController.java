@@ -2,15 +2,13 @@ package com.jgroup.jtasks.workspaces.controllers;
 
 import com.jgroup.jtasks.auditlogs.AuditLogResponse;
 import com.jgroup.jtasks.users.User;
-import com.jgroup.jtasks.workspaces.dto.WorkspaceMemberResponse;
-import com.jgroup.jtasks.workspaces.dto.WorkspaceRequest;
-import com.jgroup.jtasks.workspaces.dto.WorkspaceResponse;
-import com.jgroup.jtasks.workspaces.dto.WorkspaceSettingResponse;
+import com.jgroup.jtasks.workspaces.dto.*;
 import com.jgroup.jtasks.workspaces.services.WorkspaceService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,6 +27,7 @@ public class WorkspaceController {
     }
 
     @PostMapping
+    @PreAuthorize("authentication.principal.emailVerified")
     public ResponseEntity<WorkspaceResponse> create(
             @AuthenticationPrincipal User user, @Valid @RequestBody WorkspaceRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(workspaceService.create(user, request));
@@ -59,13 +58,14 @@ public class WorkspaceController {
         return ResponseEntity.ok(workspaceService.getMembers(currentUser, workspaceId));
     }
 
+    @PostMapping("/{workspaceId}/members")
+    public ResponseEntity<WorkspaceMemberResponse> inviteMember(
+            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @Valid @RequestBody WorkspaceInviteRequest request) {
+        return ResponseEntity.ok(workspaceService.inviteMember(currentUser, workspaceId, request));
+    }
+
     @GetMapping("/{workspaceId}/audit-logs")
     public ResponseEntity<List<AuditLogResponse>> getAuditLogs(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
         return ResponseEntity.ok(workspaceService.getAuditLogs(currentUser, workspaceId));
-    }
-
-    @GetMapping("/{workspaceId}/settings")
-    public ResponseEntity<List<WorkspaceSettingResponse>> getSettings(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
-        return ResponseEntity.ok(workspaceService.getSettings(currentUser, workspaceId));
     }
 }
