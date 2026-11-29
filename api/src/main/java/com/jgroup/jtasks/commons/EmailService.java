@@ -10,8 +10,6 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.time.Duration;
-
 @Service
 @RequiredArgsConstructor
 public class EmailService {
@@ -23,7 +21,7 @@ public class EmailService {
     private String from;
 
     @Value("${app.otp.expiration}")
-    private Duration expiresAt;
+    private String expiration;
 
     @Value("${app.otp.max-tries}")
     private int otpMaxTries;
@@ -33,7 +31,7 @@ public class EmailService {
 
         Context context = new Context();
         context.setVariable("otp", otp);
-        context.setVariable("expiresAt", expiresAt);
+        context.setVariable("expiryMinutes", expiration.replace("m", ""));
         context.setVariable("maxTries", otpMaxTries);
 
         String html = templateEngine.process("emails/email-verification-otp", context);
