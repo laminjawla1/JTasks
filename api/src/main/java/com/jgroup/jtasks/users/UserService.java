@@ -145,13 +145,14 @@ public class UserService {
                 .orElseThrow(() -> new EntityNotFoundException("OTP not found"));
         log.info("findFirstByUserIdOrderByCreatedAtDesc: {}", otp.getId());
 
+        String otpErrorMsg = "The provided code is invalid. Please enter a valid code.";
         if (otp.isUsed() || !otp.isValid() || !(otp.getTries() < maxTries)) {
-            throw new SecurityException("The provided code is invalid. Please enter a valid code");
+            throw new SecurityException(otpErrorMsg);
         }
 
         if (!passwordEncoder.matches(request.code(), otp.getCodeHash())) {
             otp.setTries(otp.getTries() + 1);
-            throw new SecurityException("Invalid otp.");
+            throw new SecurityException(otpErrorMsg);
         }
 
         user.setEmailVerified(true);
