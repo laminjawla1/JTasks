@@ -4,11 +4,20 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { UUID } from "crypto"
 
-import { useActiveWorkspaceStore, useWorkspaceStore } from "@/store/store"
+import {
+  useActiveWorkspaceStore,
+  userAuthStore,
+  useWorkspaceStore,
+} from "@/store/store"
 import { useContextStore } from "@/store/contextStore"
 import { dashboardService } from "@/services/dashboard"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -79,6 +88,7 @@ function EmptyState({
 }
 
 const Dashboard = () => {
+  const { user } = userAuthStore()
   const { workspaces } = useWorkspaceStore()
   const { activeWorkspace } = useActiveWorkspaceStore()
   const projectId = useContextStore((s) =>

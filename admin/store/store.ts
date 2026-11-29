@@ -43,7 +43,6 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
   )
 )
 
-
 export const userAuthStore = create<AuthStore>((set) => {
   const token = Cookies.get("auth_token") || null
   let user
@@ -76,6 +75,15 @@ export const userAuthStore = create<AuthStore>((set) => {
       Cookies.remove("auth_token", { path: "/" })
       localStorage.clear()
       set({ token: null, user: null })
+    },
+
+    updateUser: (user: User) => {
+      Cookies.set("user", JSON.stringify(user), {
+        expires: 1,
+        secure: true,
+        sameSite: "strict",
+      })
+      set({ user })
     },
   }
 })

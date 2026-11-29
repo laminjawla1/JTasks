@@ -34,7 +34,12 @@ export async function apiRequest(
   if (
     response.status === 401 &&
     typeof window !== "undefined" &&
-    !["/users/login", "/users/register"].includes(endpoint)
+    ![
+      "/users/login",
+      "/users/register",
+      "/users/verify-email",
+      "/users/resend-verification",
+    ].includes(endpoint)
   ) {
     window.location.href = "/login"
   }

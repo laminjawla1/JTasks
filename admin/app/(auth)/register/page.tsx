@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { userService } from "@/services/users"
-import { User } from "@/definitions"
+import { AuthUser, User } from "@/definitions"
+import { userAuthStore } from "@/store/store"
 
 type FormErrors = Record<string, string>
 
@@ -63,6 +64,7 @@ function FormField({
 }
 
 const Register = () => {
+  const { login } = userAuthStore()
   const router = useRouter()
   const [form, setForm] = useState({
     firstName: "",
@@ -99,14 +101,28 @@ const Register = () => {
     try {
       const { confirmPassword: _confirm, ...payload } = form
 
-      const response = await userService.create(payload as User)
+      const registrationResponse = await userService.create(payload as User)
 
-      if (response.ok) {
-        router.push("/login?registered=true")
-        return
+      if (registrationResponse.ok) {
+        const loginResponse = await userService.login({
+          email: form.email,
+          password: form.password,
+        })
+        if (loginResponse.ok) {
+          const authUser: AuthUser = await loginResponse.json()
+          login(authUser.token, authUser as Omit<AuthUser, "token"> as User)
+          router.push("/verify-email")
+          return
+        } else {
+          const data = await loginResponse.json().catch(() => null)
+          setErrors(
+            data?.errors ?? { form: data?.message ?? "Registration failed." }
+          )
+          return
+        }
       }
 
-      const data = await response.json().catch(() => null)
+      const data = await registrationResponse.json().catch(() => null)
       setErrors(
         data?.errors ?? { form: data?.message ?? "Registration failed." }
       )
@@ -117,7 +133,6 @@ const Register = () => {
     }
   }
 
-  // Errors that don't belong to a specific input (e.g. "form" or unknown keys)
   const generalErrors = Object.entries(errors)
     .filter(([key]) => !FIELD_NAMES.includes(key))
     .map(([, message]) => message)

@@ -1,6 +1,6 @@
-import { User } from "@/definitions";
-import { apiRequest } from "../api";
-import { UUID } from "crypto";
+import { User } from "@/definitions"
+import { apiRequest } from "../api"
+import { UUID } from "crypto"
 
 export const userService = {
   getMemberships: (userId: UUID, token: string) =>
@@ -31,4 +31,13 @@ export const userService = {
       method: "POST",
       body: { email, password } as unknown as BodyInit,
     }),
-};
+
+  verifyEmail: (data: { code: string }) =>
+    apiRequest("/users/verify-email", {
+      method: "PATCH",
+      body: data as unknown as BodyInit,
+    }),
+
+  resendVerification: () =>
+    apiRequest("/users/resend-verification", { method: "POST" }),
+}

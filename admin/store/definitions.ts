@@ -5,6 +5,7 @@ export interface AuthStore {
   user: User | null
   login: (token: string, user: User) => void
   logout: () => void
+  updateUser: (user: User) => void
 }
 
 export interface WorkspaceMemberStore {
