@@ -1,7 +1,6 @@
 package com.jgroup.jtasks.otp;
 
 import com.jgroup.jtasks.commons.EmailService;
-import com.jgroup.jtasks.commons.InvalidOTPException;
 import com.jgroup.jtasks.commons.ResendCooldownException;
 import com.jgroup.jtasks.users.User;
 import jakarta.persistence.EntityNotFoundException;
@@ -55,7 +54,6 @@ public class OTPService {
 
     private void send(String recipient, String code) {
         emailService.sendOtpEmail(recipient, code);
-        log.info("Verification OTP email sent");
     }
 
     @Transactional

@@ -1,5 +1,7 @@
 package com.jgroup.jtasks.commons;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import jakarta.mail.internet.MimeMessage;
@@ -10,6 +12,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EmailService {
@@ -27,6 +30,7 @@ public class EmailService {
     private int otpMaxTries;
 
 
+    @Async
     public void sendOtpEmail(String recipient, String otp) {
 
         Context context = new Context();
@@ -49,6 +53,7 @@ public class EmailService {
             helper.setText(html, true);
 
             mailSender.send(message);
+            log.info("Verification OTP email sent");
 
         } catch (Exception e) {
             throw new RuntimeException("Failed to send OTP email", e);
