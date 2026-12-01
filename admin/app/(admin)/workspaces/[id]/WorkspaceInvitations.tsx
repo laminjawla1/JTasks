@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table"
 import { toast } from "@/components/ui/toast"
 import { Workspace, WorkspaceInvitation } from "@/definitions"
-import { Lock, Search, UserPlus } from "lucide-react"
+import { Ban, Loader2, Lock, Search, UserPlus } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { RoleOption } from "./RoleMultiSelect"
 import { workspaceService } from "@/services/workspaces"
@@ -49,6 +49,10 @@ const WorkspaceInvitations = ({
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState("")
   const [invitations, setInvitations] = useState<WorkspaceInvitation[]>([])
+  const [revokeTarget, setRevokeTarget] = useState<WorkspaceInvitation | null>(
+    null
+  )
+  const [revoking, setRevoking] = useState(false)
 
   const fetchInvitations = async () => {
     if (!workspace) return
@@ -74,6 +78,37 @@ const WorkspaceInvitations = ({
     fetchInvitations()
   }, [workspace?.id])
 
+  // ASSUMPTION: adapt to your real revoke-invitation endpoint
+  const revokeInvitation = async () => {
+    if (!workspace || !revokeTarget) return
+    try {
+      setRevoking(true)
+      const response = await workspaceService.revokeInvitation(
+        workspace.id,
+        revokeTarget.id
+      )
+      if (response.ok) {
+        toast.add({
+          type: "success",
+          description: `Invitation to ${revokeTarget.email} revoked`,
+        })
+        setRevokeTarget(null)
+        fetchInvitations()
+      } else {
+        const data = await response.json().catch(() => null)
+        toast.add({
+          type: "error",
+          description: data?.errors.message || "Unable to revoke invitation",
+          priority: "high",
+        })
+      }
+    } catch (error) {
+      console.error(error)
+    } finally {
+      setRevoking(false)
+    }
+  }
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return invitations
@@ -96,6 +131,38 @@ const WorkspaceInvitations = ({
           onInvited={fetchInvitations}
         />
       )}
+
+      {revokeTarget && (
+        <Dialog
+          open={!!revokeTarget}
+          onOpenChange={(open) => !open && setRevokeTarget(null)}
+        >
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Revoke invitation</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to revoke the invitation sent to{" "}
+                <span className="font-medium text-foreground">
+                  {revokeTarget.email}
+                </span>
+                ? They will no longer be able to use it to join this workspace.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose render={<Button variant="outline">Cancel</Button>} />
+              <Button
+                variant="destructive"
+                disabled={revoking}
+                onClick={revokeInvitation}
+              >
+                {revoking && <Loader2 className="animate-spin" />}
+                Revoke
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
@@ -130,14 +197,17 @@ const WorkspaceInvitations = ({
                   <TableHead className="pl-4">Invitee</TableHead>
                   <TableHead>Roles</TableHead>
                   <TableHead>Expires</TableHead>
-                  <TableHead className="pr-4 text-right">Status</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="pr-4 text-right">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading && invitations.length === 0 ? (
                   [0, 1, 2].map((i) => (
                     <TableRow key={i}>
-                      <TableCell colSpan={4} className="px-4 py-3">
+                      <TableCell colSpan={5} className="px-4 py-3">
                         <Skeleton className="h-9 w-full" />
                       </TableCell>
                     </TableRow>
@@ -145,7 +215,7 @@ const WorkspaceInvitations = ({
                 ) : filtered.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={4}
+                      colSpan={5}
                       className="h-32 text-center text-muted-foreground"
                     >
                       {invitations.length === 0
@@ -181,7 +251,7 @@ const WorkspaceInvitations = ({
                       <TableCell className="text-muted-foreground">
                         {formatDate(invitation.expiresAt)}
                       </TableCell>
-                      <TableCell className="pr-4 text-right">
+                      <TableCell>
                         <Badge
                           variant={
                             invitation.status as
@@ -194,6 +264,21 @@ const WorkspaceInvitations = ({
                         >
                           {invitation.status}
                         </Badge>
+                      </TableCell>
+                      <TableCell className="pr-4 text-right">
+                        {/* Only pending invitations can be revoked */}
+                        {invitation.status === "PENDING" && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            aria-label={`Revoke invitation for ${invitation.email}`}
+                            onClick={() => setRevokeTarget(invitation)}
+                          >
+                            <Ban />
+                            Revoke
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))

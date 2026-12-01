@@ -52,6 +52,14 @@ export const workspaceService = {
   getInvitations: (workspaceId: UUID) =>
     apiRequest(`/workspaces/${workspaceId}/members/invitations`),
 
+  revokeInvitation: (workspaceId: UUID, invitationId: UUID) =>
+    apiRequest(
+      `/workspaces/${workspaceId}/members/invitations/${invitationId}`,
+      {
+        method: "PATCH",
+      }
+    ),
+
   transferOwnership: (workspaceId: UUID, data: { memberId: UUID }) =>
     apiRequest(`/workspaces/${workspaceId}/transfer`, {
       method: "POST",
