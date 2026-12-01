@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -41,7 +42,6 @@ public interface WorkspaceMemberInvitationRepository extends JpaRepository<Works
     """)
     List<WorkspaceMemberInvitation> findAllByMemberAndWorkspace(UUID memberId, UUID workspaceId);
 
-    List<WorkspaceMemberInvitation> findAllByStatusEquals(WorkspaceMemberInvitationStatus workspaceMemberInvitationStatus);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
@@ -57,4 +57,11 @@ public interface WorkspaceMemberInvitationRepository extends JpaRepository<Works
             @Param("now") Instant now
     );
 
+    @Query("""
+        SELECT invitation FROM WorkspaceMemberInvitation invitation
+        LEFT JOIN FETCH invitation.workspace workspace
+        LEFT JOIN FETCH workspace.members member
+        WHERE workspace.id = :workspaceId AND member.user.id = :memberId AND invitation.id = :invitationId
+    """)
+    Optional<WorkspaceMemberInvitation> findAllByUserAndWorkspaceAndId(UUID memberId, UUID workspaceId, UUID invitationId);
 }

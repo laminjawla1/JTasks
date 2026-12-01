@@ -1,7 +1,6 @@
 package com.jgroup.jtasks.workspaces.services;
 
 import com.jgroup.jtasks.auditlogs.AuditLogResponse;
-import com.jgroup.jtasks.authorization.privileges.Privilege;
 import com.jgroup.jtasks.authorization.privileges.PrivilegeRepository;
 import com.jgroup.jtasks.authorization.roles.*;
 import com.jgroup.jtasks.commons.*;
@@ -234,5 +233,18 @@ public class WorkspaceService {
     public List<WorkspaceMemberInvitationResponse> getInvitations(User currentUser, UUID workspaceId) {
         return workspaceMemberInvitationRepository.findAllByMemberAndWorkspace(currentUser.getId(), workspaceId)
                 .stream().map(WorkspaceMemberInvitation::response).toList();
+    }
+
+    @Transactional
+    public void revokeInvitation(User currentUser, UUID workspaceId, UUID invitationId) {
+        WorkspaceMemberInvitation invitation = workspaceMemberInvitationRepository
+                .findAllByUserAndWorkspaceAndId(currentUser.getId(), workspaceId, invitationId)
+                .orElseThrow(() -> new EntityNotFoundException("Invitation not found"));
+
+        if (invitation.getStatus() != WorkspaceMemberInvitationStatus.PENDING) {
+            throw new IllegalStateException("Only pending workspaces can be revoked");
+        }
+
+        invitation.setStatus(WorkspaceMemberInvitationStatus.REVOKED);
     }
 }

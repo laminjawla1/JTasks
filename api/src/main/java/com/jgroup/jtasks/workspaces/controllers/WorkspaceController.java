@@ -74,6 +74,12 @@ public class WorkspaceController {
         return ResponseEntity.ok(workspaceService.getInvitations(currentUser, workspaceId));
     }
 
+    @PatchMapping("/{workspaceId}/members/invitations/{invitationId}")
+    public ResponseEntity<Void> revokeInvitation(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable UUID invitationId) {
+        workspaceService.revokeInvitation(currentUser, workspaceId, invitationId);
+        return ResponseEntity.noContent().build();
+    }
+
 
     @GetMapping("/{workspaceId}/audit-logs")
     public ResponseEntity<List<AuditLogResponse>> getAuditLogs(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
