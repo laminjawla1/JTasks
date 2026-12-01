@@ -6,7 +6,7 @@ export const workspaceMemberService = {
     apiRequest(`/workspaces/${workspaceId}/members`),
 
   inviteMember: (workspaceId: UUID, data: { email: string; roleIds: UUID[] }) =>
-    apiRequest(`/workspaces/${workspaceId}/members`, {
+    apiRequest(`/workspaces/${workspaceId}/members/invitations`, {
       method: "POST",
       body: data as unknown as BodyInit,
     }),

@@ -22,7 +22,7 @@ import { toast } from "@/components/ui/toast"
 import { FormErrors } from "@/definitions"
 import { workspaceMemberService } from "@/services/workspaceMembers"
 import { UUID } from "crypto"
-import { CheckCircle2Icon, Loader2 } from "lucide-react"
+import { CircleAlert, Loader2 } from "lucide-react"
 import { useState } from "react"
 import RoleMultiSelect, { RoleOption } from "./RoleMultiSelect"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -103,15 +103,15 @@ const InviteMember = ({
               roles they should have.
             </DialogDescription>
           </DialogHeader>
+
           {errors?.message && (
-            <div className="mb-4 grid w-full max-w-md items-start gap-4">
-              <Alert variant="destructive">
-                <CheckCircle2Icon />
-                <AlertTitle>Failed to update workspace</AlertTitle>
-                <AlertDescription>{errors.message}</AlertDescription>
-              </Alert>
-            </div>
+            <Alert variant="destructive">
+              <CircleAlert />
+              <AlertTitle>Couldn&apos;t send the invitation</AlertTitle>
+              <AlertDescription>{errors.message}</AlertDescription>
+            </Alert>
           )}
+
           <FieldGroup className="gap-5">
             <Field data-invalid={!!errors.email}>
               <FieldLabel htmlFor="email">Email</FieldLabel>

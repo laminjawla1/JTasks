@@ -54,6 +54,7 @@ import { workspaceService } from "@/services/workspaces"
 import ChangeMemberRole from "./ChangeMemberRole"
 import InviteMember, { RoleOption } from "./InviteMember"
 import { workspaceMemberService } from "@/services/workspaceMembers"
+import WorkspaceInvitations from "./WorkspaceInvitations"
 
 const fullName = (member: WorkspaceMember) =>
   `${member.user.firstName} ${member.user.lastName}`
@@ -71,7 +72,7 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState("")
 
-  const [inviteOpen, setInviteOpen] = useState(false)
+  const [invitationsOpen, setInvitationsOpen] = useState(false)
   const [roleTarget, setRoleTarget] = useState<WorkspaceMember | null>(null)
   const [removeTarget, setRemoveTarget] = useState<WorkspaceMember | null>(null)
   const [removing, setRemoving] = useState(false)
@@ -166,13 +167,12 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
 
   return (
     <>
-      {inviteOpen && (
-        <InviteMember
-          workspaceId={workspace.id}
+      {invitationsOpen && (
+        <WorkspaceInvitations
+          workspace={workspace}
           roles={roles}
-          open={inviteOpen}
-          setOpen={setInviteOpen}
-          onInvited={fetchMembers}
+          open={invitationsOpen}
+          setOpen={setInvitationsOpen}
         />
       )}
 
@@ -226,9 +226,9 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
             workspace.
           </CardDescription>
           <CardAction>
-            <Button onClick={() => setInviteOpen(true)}>
+            <Button onClick={() => setInvitationsOpen(true)}>
               <UserPlus />
-              Invite member
+              Invitations
             </Button>
           </CardAction>
         </CardHeader>

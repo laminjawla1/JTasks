@@ -49,6 +49,9 @@ export const workspaceService = {
       method: "DELETE",
     }),
 
+  getInvitations: (workspaceId: UUID) =>
+    apiRequest(`/workspaces/${workspaceId}/members/invitations`),
+
   transferOwnership: (workspaceId: UUID, data: { memberId: UUID }) =>
     apiRequest(`/workspaces/${workspaceId}/transfer`, {
       method: "POST",

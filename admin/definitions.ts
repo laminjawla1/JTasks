@@ -50,4 +50,11 @@ export interface Project extends BaseEntity {
   endDate: Date
 }
 
+export interface WorkspaceInvitation extends BaseEntity {
+  email: string
+  expiresAt: Date
+  roles: Role[]
+  status: string
+}
+
 export type FormErrors = Record<string, string>
