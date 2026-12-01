@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.Set;
 import java.util.UUID;
 
-public record WorkspaceInviteRequest(
+public record WorkspaceMemberInvitationRequest(
         @NotNull
         @NotBlank
         @Email

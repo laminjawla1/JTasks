@@ -31,5 +31,5 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
     """)
     List<WorkspaceMember> findAllByWorkspaceId(UUID workspaceId, MembershipStatus status);
 
-    boolean existsByWorkspaceIdAndUser_EmailIgnoreCase(UUID id, @NotNull @NotBlank @Email String email);
+    boolean existsByWorkspaceIdAndUser_Email(UUID id, @NotNull @NotBlank @Email String email);
 }

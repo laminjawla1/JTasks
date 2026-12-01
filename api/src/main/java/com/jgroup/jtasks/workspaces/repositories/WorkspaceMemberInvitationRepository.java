@@ -1,0 +1,42 @@
+package com.jgroup.jtasks.workspaces.repositories;
+
+import com.jgroup.jtasks.workspaces.domains.WorkspaceMemberInvitation;
+import com.jgroup.jtasks.workspaces.enums.WorkspaceMemberInvitationStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+@Repository
+public interface WorkspaceMemberInvitationRepository extends JpaRepository<WorkspaceMemberInvitation, UUID> {
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+        UPDATE WorkspaceMemberInvitation invitation
+        SET invitation.expiresAt = :now,
+            invitation.status = :status,
+            invitation.updatedAt = :now
+        WHERE invitation.email = :email
+          AND invitation.workspace.id = :workspaceId
+          AND invitation.status = :pending
+          AND invitation.expiresAt > :now
+    """)
+    int bulkUpdateInvitationExpiry(
+            String email,
+            UUID workspaceId,
+            WorkspaceMemberInvitationStatus status,
+            WorkspaceMemberInvitationStatus pending,
+            Instant now
+    );
+
+    @Query("""
+        SELECT invitation FROM WorkspaceMemberInvitation invitation
+        LEFT JOIN FETCH invitation.workspace workspace
+        LEFT JOIN FETCH workspace.members member
+        WHERE workspace.id = :workspaceId AND member.user.id = :memberId
+    """)
+    List<WorkspaceMemberInvitation> findAllByMemberAndWorkspace(UUID memberId, UUID workspaceId);
+}

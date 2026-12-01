@@ -69,9 +69,27 @@ CREATE TABLE workspace_members
     CONSTRAINT fk_workspace_members_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_workspace_members_workspace_id FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE
 );
-CREATE INDEX idx_workspace_memberships_user_id ON workspace_members (user_id);
-CREATE INDEX idx_workspace_memberships_workspace_id ON workspace_members (workspace_id);
-CREATE INDEX idx_workspace_memberships_status ON workspace_members (status);
+CREATE INDEX idx_workspace_members_user_id ON workspace_members (user_id);
+CREATE INDEX idx_workspace_members_workspace_id ON workspace_members (workspace_id);
+CREATE INDEX idx_workspace_members_status ON workspace_members (status);
+
+
+CREATE TABLE workspace_member_invitations
+(
+    id              UUID            NOT NULL,
+    token_hash      VARCHAR(255)    NOT NULL,
+    email           VARCHAR(255)    NOT NULL,
+    workspace_id    UUID            NOT NULL,
+    expires_at      TIMESTAMPTZ     NOT NULL,
+    status          VARCHAR(50)     NOT NULL    DEFAULT 'PENDING',
+    created_at      TIMESTAMPTZ     NOT NULL    DEFAULT now(),
+    updated_at      TIMESTAMPTZ     NOT NULL    DEFAULT now(),
+
+    CONSTRAINT pk_workspace_member_invitations_id PRIMARY KEY (id),
+    CONSTRAINT fk_workspace_members_workspace_id FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE
+);
+CREATE INDEX idx_workspace_member_invitations_workspace_id ON workspace_member_invitations (workspace_id);
+CREATE INDEX idx_workspace_invitation_workspace_email_status ON workspace_member_invitations (workspace_id, email, status);
 
 
 CREATE TABLE privileges
@@ -198,4 +216,15 @@ CREATE TABLE workspace_member_roles
     CONSTRAINT pk_workspace_member_roles PRIMARY KEY (workspace_member_id, role_id),
     CONSTRAINT fk_workspace_member_roles_workspace_member_id FOREIGN KEY (workspace_member_id) REFERENCES workspace_members (id) ON DELETE CASCADE,
     CONSTRAINT fk_workspace_member_roles_role_id FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE workspace_member_invitation_roles
+(
+    invitation_id   UUID NOT NULL,
+    role_id         UUID NOT NULL,
+
+    CONSTRAINT pk_workspace_member_invitation_roles PRIMARY KEY (invitation_id, role_id),
+    CONSTRAINT fk_workspace_member_invitation_roles_invitation_id FOREIGN KEY (invitation_id) REFERENCES workspace_member_invitations (id) ON DELETE CASCADE,
+    CONSTRAINT fk_workspace_member_invitation_roles_role_id FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE
 );

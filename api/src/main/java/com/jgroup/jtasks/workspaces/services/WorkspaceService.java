@@ -1,14 +1,18 @@
 package com.jgroup.jtasks.workspaces.services;
 
 import com.jgroup.jtasks.auditlogs.AuditLogResponse;
+import com.jgroup.jtasks.authorization.privileges.Privilege;
 import com.jgroup.jtasks.authorization.privileges.PrivilegeRepository;
 import com.jgroup.jtasks.authorization.roles.*;
-import com.jgroup.jtasks.commons.MembershipStatus;
+import com.jgroup.jtasks.commons.*;
 import com.jgroup.jtasks.users.User;
 import com.jgroup.jtasks.users.UserRepository;
+import com.jgroup.jtasks.workspaces.domains.WorkspaceMemberInvitation;
 import com.jgroup.jtasks.workspaces.dto.*;
+import com.jgroup.jtasks.workspaces.enums.WorkspaceMemberInvitationStatus;
 import com.jgroup.jtasks.workspaces.enums.WorkspaceStatus;
 import com.jgroup.jtasks.workspaces.domains.Workspace;
+import com.jgroup.jtasks.workspaces.repositories.WorkspaceMemberInvitationRepository;
 import com.jgroup.jtasks.workspaces.repositories.WorkspaceMemberRepository;
 import com.jgroup.jtasks.workspaces.domains.WorkspaceMember;
 import com.jgroup.jtasks.workspaces.repositories.WorkspaceRepository;
@@ -17,25 +21,41 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.*;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class WorkspaceService {
 
+    @Value("${app.workspace.invitation.expiration}")
+    private Duration invitationExpiresAt;
+
+    private final EmailService emailService;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
     private final PrivilegeRepository privilegeRepository;
     private final WorkspaceRepository workspaceRepository;
     private final WorkspaceMemberRepository workspaceMemberRepository;
+    private final WorkspaceMemberInvitationRepository workspaceMemberInvitationRepository;
+
+    private static final int TOKEN_BYTE_LENGTH = 32;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final Base64.Encoder BASE64_ENCODER = Base64.getUrlEncoder().withoutPadding();
 
     @Transactional
     public WorkspaceResponse create(User currentUser, WorkspaceRequest request) {
@@ -152,20 +172,67 @@ public class WorkspaceService {
     }
 
     @Transactional
-    public WorkspaceMemberResponse inviteMember(User currentUser, UUID workspaceId, @Valid WorkspaceInviteRequest request) {
+    public MessageResponse inviteMember(User currentUser, UUID workspaceId, WorkspaceMemberInvitationRequest request) {
         User user = userRepository.findById(currentUser.getId())
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
-        if (!userRepository.existsByEmail(request.email())) {
-            throw new EntityNotFoundException("User not registered");
-        }
+        String email = EmailNormalizer.normalize(request.email());
 
         Workspace workspace = workspaceRepository.findByUserAndId(user.getId(), workspaceId)
                 .orElseThrow(() -> new EntityNotFoundException("Workspace not found"));
 
-        if (workspaceMemberRepository.existsByWorkspaceIdAndUser_EmailIgnoreCase(workspace.getId(), request.email())) {
-            throw new EntityExistsException("This user already exist in the current workspace");
+        if (workspaceMemberRepository.existsByWorkspaceIdAndUser_Email(workspace.getId(), email)) {
+            throw new EntityExistsException("This user is already a member of the workspace");
         }
-        return null;
+
+        Instant now = Instant.now();
+
+        int updated = workspaceMemberInvitationRepository.bulkUpdateInvitationExpiry(
+                email,
+                workspace.getId(),
+                WorkspaceMemberInvitationStatus.EXPIRED,
+                WorkspaceMemberInvitationStatus.PENDING,
+                now
+        );
+        log.info("{} previous invitation(s) expired before resend.", updated);
+
+        List<Role> roles = roleRepository.findAllById(request.roleIds());
+        if (roles.isEmpty()) {
+            throw new EntityNotFoundException("Please select at least one valid role");
+        }
+
+        WorkspaceMemberInvitation invitation = new WorkspaceMemberInvitation();
+        String rawToken = generateInviteToken();
+        String hashedToken = hashToken(rawToken);
+        invitation.setTokenHash(hashedToken);
+        invitation.setEmail(email);
+        invitation.setRoles(new HashSet<>(roles));
+        invitation.setWorkspace(workspace);
+        invitation.setExpiresAt(now.plus(invitationExpiresAt));
+        workspaceMemberInvitationRepository.save(invitation);
+        emailService.sendWorkspaceInvitationLink(email, rawToken, workspace);
+        return new MessageResponse("Invitation sent successfully");
+    }
+
+    public String generateInviteToken() {
+        byte[] randomBytes = new byte[TOKEN_BYTE_LENGTH];
+        SECURE_RANDOM.nextBytes(randomBytes);
+        return BASE64_ENCODER.encodeToString(randomBytes);
+    }
+
+    public static String hashToken(String rawToken) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hashBytes = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hashBytes);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 algorithm not available", e);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<WorkspaceMemberInvitationResponse> getInvitations(User currentUser, UUID workspaceId) {
+        return workspaceMemberInvitationRepository.findAllByMemberAndWorkspace(currentUser.getId(), workspaceId)
+                .stream().map(WorkspaceMemberInvitation::response).toList();
     }
 }

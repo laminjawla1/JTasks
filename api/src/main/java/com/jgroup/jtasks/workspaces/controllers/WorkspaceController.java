@@ -1,6 +1,7 @@
 package com.jgroup.jtasks.workspaces.controllers;
 
 import com.jgroup.jtasks.auditlogs.AuditLogResponse;
+import com.jgroup.jtasks.commons.MessageResponse;
 import com.jgroup.jtasks.users.User;
 import com.jgroup.jtasks.workspaces.dto.*;
 import com.jgroup.jtasks.workspaces.services.WorkspaceService;
@@ -58,11 +59,21 @@ public class WorkspaceController {
         return ResponseEntity.ok(workspaceService.getMembers(currentUser, workspaceId));
     }
 
-    @PostMapping("/{workspaceId}/members")
-    public ResponseEntity<WorkspaceMemberResponse> inviteMember(
-            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @Valid @RequestBody WorkspaceInviteRequest request) {
+    @PostMapping("/{workspaceId}/members/invitations")
+    public ResponseEntity<MessageResponse> inviteMember(
+            @AuthenticationPrincipal User currentUser,
+            @PathVariable UUID workspaceId,
+            @Valid @RequestBody WorkspaceMemberInvitationRequest request) {
         return ResponseEntity.ok(workspaceService.inviteMember(currentUser, workspaceId, request));
     }
+
+    @GetMapping("/{workspaceId}/members/invitations")
+    public ResponseEntity<List<WorkspaceMemberInvitationResponse>> getInvitations(
+            @AuthenticationPrincipal User currentUser,
+            @PathVariable UUID workspaceId) {
+        return ResponseEntity.ok(workspaceService.getInvitations(currentUser, workspaceId));
+    }
+
 
     @GetMapping("/{workspaceId}/audit-logs")
     public ResponseEntity<List<AuditLogResponse>> getAuditLogs(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {

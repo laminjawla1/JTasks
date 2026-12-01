@@ -18,13 +18,6 @@ public interface WorkspaceRepository extends JpaRepository<Workspace, UUID> {
     @Query("""
         SELECT workspace FROM Workspace workspace
         LEFT JOIN FETCH workspace.members member
-        WHERE member.id = :id
-    """)
-    List<Workspace> findAllByUser(UUID id);
-
-    @Query("""
-        SELECT workspace FROM Workspace workspace
-        LEFT JOIN FETCH workspace.members member
         WHERE member.user.id = :userId
             AND workspace.id = :workspaceId
     """)

@@ -45,6 +45,10 @@ app:
     max-tries: 3
     resend-cooldown: 60s
 
+  workspace:
+    invitation.expiration: 5m
+    frontend-workspace-invite-link: ${JTASKS_FRONTEND_WORKSPACE_INVITE_LINK}
+
   mail:
     from: ${JTASKS_MAIL_USERNAME}
 
