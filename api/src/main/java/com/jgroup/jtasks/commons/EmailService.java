@@ -69,7 +69,7 @@ public class EmailService {
 
     @Async
     public void sendWorkspaceInvitationLink(String recipient, String rawToken, Workspace workspace) {
-        String link = frontendWorkspaceInviteUrl + "/" + rawToken;
+        String link = frontendWorkspaceInviteUrl.formatted(workspace.getId(), rawToken);
         Context context = new Context();
         context.setVariable("email", recipient);
         context.setVariable("link", link);
