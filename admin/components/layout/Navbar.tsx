@@ -38,7 +38,6 @@ const Navbar = () => {
   const { workspaces } = useWorkspaceStore()
   const firstWorkspace = workspaces[0]
 
-  // Default to the first workspace when nothing valid is selected
   useEffect(() => {
     if (!activeWorkspace && firstWorkspace) setActiveWorkspace(firstWorkspace)
   }, [activeWorkspace, firstWorkspace, setActiveWorkspace])
@@ -48,7 +47,6 @@ const Navbar = () => {
   )
   const projectId = projectExists ? storedProjectId! : null
 
-  // Fetch projects whenever the active workspace changes
   useEffect(() => {
     if (!activeWorkspace) return
 
