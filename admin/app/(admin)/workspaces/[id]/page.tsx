@@ -9,7 +9,7 @@ import { Workspace } from "@/definitions"
 import { workspaceService } from "@/services/workspaces"
 import { UUID } from "crypto"
 import Link from "next/link"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Members from "./Members"
 import { ChevronLeft, Info, Logs, Settings, Shield, Users } from "lucide-react"
@@ -26,6 +26,7 @@ export const TAB_LISTS = [
 ]
 
 const WorkspacePage = () => {
+  const router = useRouter()
   const { id } = useParams()
   const [workspace, setWorkspace] = useState<Workspace | null>(null)
   const [loading, setLoading] = useState(false)
@@ -37,6 +38,14 @@ const WorkspacePage = () => {
       if (response.ok) {
         const data = await response.json()
         setWorkspace(data)
+      } else {
+        const data = await response.json().catch(() => null)
+        toast.add({
+          type: "error",
+          description: data?.errors.message || "Unable to load workspace",
+          priority: "high",
+        })
+        router.push("/workspaces")
       }
     } catch (error) {
       toast.add({

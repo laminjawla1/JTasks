@@ -145,7 +145,7 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
         const data = await response.json().catch(() => null)
         toast.add({
           type: "error",
-          description: data?.message || "Unable to remove member",
+          description: data?.errors.message || "Unable to remove member",
           priority: "high",
         })
       }

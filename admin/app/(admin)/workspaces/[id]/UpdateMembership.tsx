@@ -104,7 +104,7 @@ const UpdateMembership = ({
         else {
           toast.add({
             type: "error",
-            description: data?.message || "Unable to update membership",
+            description: data?.errors.message || "Unable to update membership",
             priority: "high",
           })
         }
