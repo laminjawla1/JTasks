@@ -6,8 +6,8 @@ import {
   Lock,
   MoreHorizontal,
   Search,
-  ShieldCheck,
   Trash2,
+  UserCog,
   UserPlus,
 } from "lucide-react"
 
@@ -51,8 +51,8 @@ import {
 import { toast } from "@/components/ui/toast"
 import { Workspace, WorkspaceMember } from "@/definitions"
 import { workspaceService } from "@/services/workspaces"
-import ChangeMemberRole from "./ChangeMemberRole"
-import InviteMember, { RoleOption } from "./InviteMember"
+import UpdateMembership from "./UpdateMembership"
+import { RoleOption } from "./RoleMultiSelect"
 import { workspaceMemberService } from "@/services/workspaceMembers"
 import WorkspaceInvitations from "./WorkspaceInvitations"
 
@@ -62,7 +62,6 @@ const fullName = (member: WorkspaceMember) =>
 const initials = (member: WorkspaceMember) =>
   `${member.user.firstName?.[0] ?? ""}${member.user.lastName?.[0] ?? ""}`.toUpperCase()
 
-// Members holding a system role (e.g. the owner) can't be removed here
 const hasSystemRole = (member: WorkspaceMember) =>
   !!member.roles?.some((r) => r.systemRole)
 
@@ -73,7 +72,8 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
   const [search, setSearch] = useState("")
 
   const [invitationsOpen, setInvitationsOpen] = useState(false)
-  const [roleTarget, setRoleTarget] = useState<WorkspaceMember | null>(null)
+  const [membershipTarget, setMembershipTarget] =
+    useState<WorkspaceMember | null>(null)
   const [removeTarget, setRemoveTarget] = useState<WorkspaceMember | null>(null)
   const [removing, setRemoving] = useState(false)
 
@@ -102,7 +102,6 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
     }
   }
 
-  // ASSUMPTION: adapt to your real roles endpoint
   const fetchRoles = async () => {
     if (!workspace) return
     try {
@@ -122,13 +121,11 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
     }
   }
 
-  // Re-run when the workspace arrives (it is null on the first render)
   useEffect(() => {
     fetchMembers()
     fetchRoles()
   }, [workspace?.id])
 
-  // ASSUMPTION: adapt to your real remove-member endpoint
   const removeMember = async () => {
     if (!workspace || !removeTarget) return
     try {
@@ -182,13 +179,13 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
         />
       )}
 
-      {roleTarget && (
-        <ChangeMemberRole
+      {membershipTarget && (
+        <UpdateMembership
           workspaceId={workspace.id}
-          member={roleTarget}
+          member={membershipTarget}
           roles={roles}
-          open={!!roleTarget}
-          setOpen={(open) => !open && setRoleTarget(null)}
+          open={!!membershipTarget}
+          setOpen={(open) => !open && setMembershipTarget(null)}
           onUpdated={fetchMembers}
         />
       )}
@@ -228,8 +225,8 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
         <CardHeader>
           <CardTitle>Members</CardTitle>
           <CardDescription>
-            Invite people, change their roles or remove them from this
-            workspace.
+            Invite people, update their roles and status, or remove them from
+            this workspace.
           </CardDescription>
           <CardAction>
             <Button onClick={() => setInvitationsOpen(true)}>
@@ -321,7 +318,7 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
                       <TableCell>
                         <Badge
                           variant={
-                            member.status === "ACTIVE" ? "default" : "outline"
+                            member.status as "ACTIVE" | "SUSPENDED" | "INACTIVE"
                           }
                         >
                           {member.status}
@@ -345,10 +342,10 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
-                              onClick={() => setRoleTarget(member)}
+                              onClick={() => setMembershipTarget(member)}
                             >
-                              <ShieldCheck />
-                              Change roles
+                              <UserCog />
+                              Update membership
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem

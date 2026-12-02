@@ -1,3 +1,4 @@
+import { WorkspaceMember } from "@/definitions"
 import { apiRequest } from "../api"
 import { UUID } from "crypto"
 
@@ -44,6 +45,16 @@ export const workspaceMemberService = {
   removeMember: (workspaceId: UUID, workspaceMemberId: UUID) =>
     apiRequest(`/workspaces/${workspaceId}/members/${workspaceMemberId}`, {
       method: "DELETE",
+    }),
+
+  updateMembership: (
+    workspaceId: UUID,
+    memberId: UUID,
+    data: { roleIds: UUID[]; status: WorkspaceMember["status"] }
+  ) =>
+    apiRequest(`/workspaces/${workspaceId}/members/${memberId}`, {
+      method: "PATCH",
+      body: data as unknown as BodyInit,
     }),
 
   updateMemberRole: (

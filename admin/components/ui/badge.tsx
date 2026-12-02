@@ -40,6 +40,12 @@ const badgeVariants = cva(
           "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
         REVOKED:
           "bg-orange-500/10 text-orange-700 focus-visible:ring-orange-500/20 dark:bg-orange-500/20 dark:text-orange-400 [a]:hover:bg-orange-500/20",
+
+        // Workspace Membership Status Variants
+        ACTIVE:
+          "bg-emerald-500/10 text-emerald-700 focus-visible:ring-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400 [a]:hover:bg-emerald-500/20",
+        INACTIVE:
+          "bg-slate-500/10 text-slate-700 focus-visible:ring-slate-500/20 dark:bg-slate-500/20 dark:text-slate-400 [a]:hover:bg-slate-500/20",
       },
     },
     defaultVariants: {
