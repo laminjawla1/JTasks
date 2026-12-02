@@ -66,6 +66,18 @@ public class WorkspaceController {
         return ResponseEntity.ok(workspaceService.getMembers(currentUser, workspaceId));
     }
 
+    @PatchMapping("/{workspaceId}/members/{memberId}")
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_MEMBER_UPDATE
+        )
+    """)
+    public ResponseEntity<WorkspaceMemberResponse> updateMembership(
+            @PathVariable UUID workspaceId, @PathVariable UUID memberId, @Valid @RequestBody WorkspaceMemberRequest request) {
+        return ResponseEntity.ok(workspaceService.updateMembership(workspaceId, memberId, request));
+    }
+
     @PreAuthorize("""
         @workspaceAuthorizationService.hasPrivilege(
             authentication.principal.id, #workspaceId,

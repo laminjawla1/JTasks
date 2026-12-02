@@ -311,4 +311,14 @@ public class WorkspaceService {
         }
         invitation.setStatus(WorkspaceMemberInvitationStatus.DECLINED);
     }
+
+    @Transactional
+    public WorkspaceMemberResponse updateMembership(UUID workspaceId, UUID memberId, @Valid WorkspaceMemberRequest request) {
+        WorkspaceMember member = workspaceMemberRepository.findAnActiveMember(memberId, workspaceId, MembershipStatus.ACTIVE)
+                .orElseThrow(() -> new EntityNotFoundException("Member not found"));
+
+        member.setRoles(new HashSet<>(roleRepository.findAllById(request.roleIds())));
+        member.setStatus(request.status());
+        return workspaceMemberRepository.save(member).response();
+    }
 }
