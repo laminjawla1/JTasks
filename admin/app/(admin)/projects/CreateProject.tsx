@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -28,16 +29,33 @@ import { toast } from "@/components/ui/toast"
 import { FormErrors, Project, WorkspaceMember } from "@/definitions"
 import { workspaceMemberService } from "@/services/workspaceMembers"
 import { workspaceService } from "@/services/workspaces"
-import { useActiveWorkspaceStore, useWorkspaceStore } from "@/store/store"
+import { useActiveWorkspaceStore } from "@/store/store"
 import { UUID } from "crypto"
 import { Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
+
+// ASSUMPTION: align with your ProjectVisibility enum
+const VISIBILITY_OPTIONS = [
+  {
+    value: "PRIVATE",
+    label: "Private",
+    description: "Only people added to the project can see it.",
+  },
+  {
+    value: "PUBLIC",
+    label: "Public",
+    description: "Everyone in the workspace can see it.",
+  },
+]
+
+export type ProjectVisibility = "PRIVATE" | "PUBLIC"
 
 export interface CreateProject {
   name: string
   leadId: UUID
   startDate: Date
   endDate: Date | null
+  visibility: ProjectVisibility
 }
 
 interface CreateProjectProps {
@@ -46,6 +64,9 @@ interface CreateProjectProps {
   onCreate: (project: Project) => void
   render?: React.ReactElement
 }
+
+const toDateInput = (date: Date | null) =>
+  date ? date.toISOString().slice(0, 10) : undefined
 
 const CreateProject = ({
   open,
@@ -62,7 +83,11 @@ const CreateProject = ({
   const [leadId, setLeadId] = useState<UUID | null>()
   const [startDate, setStartDate] = useState<Date | null>(null)
   const [endDate, setEndDate] = useState<Date | null>(null)
+  const [visibility, setVisibility] = useState<ProjectVisibility>("PRIVATE")
   const [errors, setErrors] = useState<FormErrors>({})
+
+  // The backend only accepts today or later for both dates
+  const today = new Date().toISOString().slice(0, 10)
 
   const fetchMembers = async () => {
     try {
@@ -91,11 +116,13 @@ const CreateProject = ({
   const createProject = async () => {
     try {
       setLoading(true)
+      setErrors({})
       const payload: CreateProject = {
         name: name,
         leadId: leadId as UUID,
         startDate: startDate as Date,
         endDate,
+        visibility,
       }
       const response = await workspaceService.createProject(
         activeWorkspace?.id as UUID,
@@ -125,6 +152,10 @@ const CreateProject = ({
       setLoading(false)
     }
   }
+
+  const selectedVisibility = VISIBILITY_OPTIONS.find(
+    (o) => o.value === visibility
+  )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -160,6 +191,8 @@ const CreateProject = ({
                   name="name"
                   placeholder="Project name"
                   required
+                  minLength={3}
+                  maxLength={100}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   disabled={loading}
@@ -197,14 +230,18 @@ const CreateProject = ({
               </Field>
 
               <Field data-invalid={!!errors.startDate}>
-                <FieldLabel htmlFor="startDate">Start Date</FieldLabel>
+                <FieldLabel htmlFor="startDate">Start date</FieldLabel>
                 <Input
                   required
                   id="startDate"
                   name="startDate"
-                  placeholder="Start date"
                   type="date"
-                  onChange={(e) => setStartDate(new Date(e.target.value))}
+                  min={today}
+                  onChange={(e) =>
+                    setStartDate(
+                      e.target.value ? new Date(e.target.value) : null
+                    )
+                  }
                   disabled={loading}
                   aria-invalid={!!errors.startDate}
                 />
@@ -214,27 +251,73 @@ const CreateProject = ({
               </Field>
 
               <Field data-invalid={!!errors.endDate}>
-                <FieldLabel htmlFor="endDate">End Date</FieldLabel>
+                <FieldLabel htmlFor="endDate">
+                  End date{" "}
+                  <span className="font-normal text-muted-foreground">
+                    (optional)
+                  </span>
+                </FieldLabel>
                 <Input
-                  required
                   id="endDate"
                   name="endDate"
-                  placeholder="end date"
                   type="date"
+                  min={toDateInput(startDate) ?? today}
                   disabled={loading}
-                  onChange={(e) => setEndDate(new Date(e.target.value))}
+                  onChange={(e) =>
+                    setEndDate(e.target.value ? new Date(e.target.value) : null)
+                  }
                   aria-invalid={!!errors.endDate}
                 />
                 {errors.endDate && <FieldError>{errors.endDate}</FieldError>}
+              </Field>
+
+              <Field
+                className="sm:col-span-2"
+                data-invalid={!!errors.visibility}
+              >
+                <FieldLabel htmlFor="visibility">Visibility</FieldLabel>
+                <Select
+                  items={VISIBILITY_OPTIONS}
+                  value={visibility}
+                  onValueChange={(value) =>
+                    value && setVisibility(value as ProjectVisibility)
+                  }
+                  disabled={loading}
+                >
+                  <SelectTrigger
+                    id="visibility"
+                    aria-invalid={!!errors.visibility}
+                    className="w-full"
+                  >
+                    <SelectValue placeholder="Select visibility" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {VISIBILITY_OPTIONS.map((o) => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>
+                  {selectedVisibility?.description}
+                </FieldDescription>
+                {errors.visibility && (
+                  <FieldError>{errors.visibility}</FieldError>
+                )}
               </Field>
             </FieldGroup>
           </div>
 
           <DialogFooter>
             <DialogClose render={<Button variant="outline">Cancel</Button>} />
-            <Button disabled={loading} type="submit" onClick={createProject}>
+            <Button
+              disabled={loading || !name.trim() || !leadId || !startDate}
+              type="submit"
+              onClick={createProject}
+            >
               {loading && <Loader2 className="animate-spin" />}
-              Save changes
+              Create project
             </Button>
           </DialogFooter>
         </DialogContent>
