@@ -22,4 +22,6 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
     Optional<Project> findByUserWorkspaceAndId(UUID userId, UUID workspaceId, UUID projectId);
 
     List<Project> findAllByWorkspaceId(UUID workspaceId);
+
+    Optional<Project> findByIdAndWorkspaceId(UUID projectId, UUID workspaceId);
 }

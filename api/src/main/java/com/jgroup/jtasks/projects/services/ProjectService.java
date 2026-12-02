@@ -55,8 +55,8 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public ProjectResponse get(User currentUser, UUID workspaceId, UUID projectId) {
-        return projectRepository.findByUserWorkspaceAndId(currentUser.getId(), workspaceId, projectId)
+    public ProjectResponse get(UUID workspaceId, UUID projectId) {
+        return projectRepository.findByIdAndWorkspaceId(projectId, workspaceId)
                 .orElseThrow(() -> new EntityNotFoundException("Project not found")).response();
     }
 
@@ -66,14 +66,11 @@ public class ProjectService {
     }
 
     @Transactional
-    public ProjectResponse update(User currentUser, UUID workspaceId, UUID projectId, @Valid ProjectUpdate request) {
-        User user = userRepository.findById(currentUser.getId())
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
-
-        Workspace workspace = workspaceRepository.findByUserAndId(user.getId(), workspaceId)
+    public ProjectResponse update(UUID workspaceId, UUID projectId, @Valid ProjectUpdate request) {
+        Workspace workspace = workspaceRepository.findById(workspaceId)
                 .orElseThrow(() -> new EntityNotFoundException("Workspace not found"));
 
-        Project project = projectRepository.findByUserWorkspaceAndId(user.getId(), workspace.getId(), projectId)
+        Project project = projectRepository.findByIdAndWorkspaceId(projectId, workspace.getId())
                 .orElseThrow(() -> new EntityNotFoundException("Project not found"));
 
         WorkspaceMember lead = workspaceMemberRepository.findById(request.leadId())
@@ -86,15 +83,14 @@ public class ProjectService {
         project.setVisibility(request.visibility());
         project.setStartDate(request.startDate());
         project.setEndDate(request.endDate());
-        project.addMember(user);
         project.addMember(lead.getUser());
         project = projectRepository.save(project);
         return projectRepository.save(project).response();
     }
 
     @Transactional
-    public void delete(User currentUser, UUID workspaceId, UUID projectId) {
-        Project project = projectRepository.findByUserWorkspaceAndId(currentUser.getId(), workspaceId, projectId)
+    public void delete(UUID workspaceId, UUID projectId) {
+        Project project = projectRepository.findByIdAndWorkspaceId(projectId, workspaceId)
                 .orElseThrow(() -> new EntityNotFoundException("Project not found"));
         projectRepository.delete(project);
     }

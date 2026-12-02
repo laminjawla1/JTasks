@@ -35,6 +35,12 @@ public class ProjectController {
     }
 
     @PostMapping
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).PROJECTS_PROJECT_CREATE
+        )
+    """)
     public ResponseEntity<ProjectResponse> create(
             @AuthenticationPrincipal User currentUser,
             @PathVariable UUID workspaceId,
@@ -43,23 +49,37 @@ public class ProjectController {
     }
 
     @GetMapping("/{projectId}")
-    public ResponseEntity<ProjectResponse> get(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable UUID projectId) {
-        return ResponseEntity.ok(projectService.get(currentUser, workspaceId, projectId));
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).PROJECTS_PROJECT_READ
+        )
+    """)
+    public ResponseEntity<ProjectResponse> get(@PathVariable UUID workspaceId, @PathVariable UUID projectId) {
+        return ResponseEntity.ok(projectService.get(workspaceId, projectId));
     }
 
     @PutMapping("/{projectId}")
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).PROJECTS_PROJECT_UPDATE
+        )
+    """)
     public ResponseEntity<ProjectResponse> update(
-            @AuthenticationPrincipal User currentUser,
-            @PathVariable UUID workspaceId,
-            @PathVariable UUID projectId,
-            @Valid @RequestBody ProjectUpdate request) {
-        return ResponseEntity.ok(projectService.update(currentUser, workspaceId, projectId, request));
+            @PathVariable UUID workspaceId, @PathVariable UUID projectId, @Valid @RequestBody ProjectUpdate request) {
+        return ResponseEntity.ok(projectService.update(workspaceId, projectId, request));
     }
 
     @DeleteMapping("/{projectId}")
-    public ResponseEntity<Void> delete(
-            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable UUID projectId) {
-        projectService.delete(currentUser, workspaceId, projectId);
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).PROJECTS_PROJECT_UPDATE
+        )
+    """)
+    public ResponseEntity<Void> delete(@PathVariable UUID workspaceId, @PathVariable UUID projectId) {
+        projectService.delete(workspaceId, projectId);
         return ResponseEntity.noContent().build();
     }
 }
