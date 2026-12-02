@@ -41,11 +41,6 @@ public class WorkspaceMember extends BaseEntity {
         role.getMembers().add(this);
     }
 
-    public void removeRole(Role role) {
-        this.roles.remove(role);
-        role.getMembers().remove(this);
-    }
-
     public WorkspaceMemberResponse response() {
         return new WorkspaceMemberResponse(
                 getId(),

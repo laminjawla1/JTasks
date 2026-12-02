@@ -29,11 +29,16 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
 
     boolean existsByWorkspaceIdAndUser_Email(UUID id, @NotNull @NotBlank @Email String email);
 
-    boolean existsByUserIdAndWorkspaceIdAndRolesPrivilegesNameAndStatusEquals(UUID userId, UUID workspaceId, Privileges privilege, MembershipStatus membershipStatus);
+    Optional<WorkspaceMember> findByIdAndWorkspaceId(UUID memberId, UUID workspaceId);
 
     @Query("""
-        SELECT member FROM WorkspaceMember member
-        WHERE member.id = :memberId AND member.workspace.id = :workspaceId AND member.status = :status
+        SELECT count(member) > 0 FROM WorkspaceMember member
+        LEFT JOIN member.roles role
+        LEFT JOIN role.privileges privilege
+        WHERE member.user.id = :userId
+            AND member.workspace.id = :workspaceId
+            AND privilege.name = :privilege
+            AND member.status = :status
     """)
-    Optional<WorkspaceMember> findAnActiveMember(UUID memberId, UUID workspaceId, MembershipStatus status);
+    boolean hasPrivilege(UUID userId, UUID workspaceId, Privileges privilege, MembershipStatus status);
 }

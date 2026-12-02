@@ -21,8 +21,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -308,11 +306,23 @@ public class WorkspaceService {
 
     @Transactional
     public WorkspaceMemberResponse updateMembership(UUID workspaceId, UUID memberId, @Valid WorkspaceMemberRequest request) {
-        WorkspaceMember member = workspaceMemberRepository.findAnActiveMember(memberId, workspaceId, MembershipStatus.ACTIVE)
+        WorkspaceMember member = workspaceMemberRepository.findByIdAndWorkspaceId(memberId, workspaceId)
                 .orElseThrow(() -> new EntityNotFoundException("Member not found"));
 
         member.setRoles(new HashSet<>(roleRepository.findAllById(request.roleIds())));
         member.setStatus(request.status());
         return workspaceMemberRepository.save(member).response();
+    }
+
+    @Transactional
+    public void removeMember(UUID workspaceId, UUID memberId) {
+        WorkspaceMember member = workspaceMemberRepository.findByIdAndWorkspaceId(memberId, workspaceId)
+                .orElseThrow(() -> new EntityNotFoundException("Member not found"));
+
+        if (!MembershipStatus.ACTIVE.equals(member.getStatus())) {
+            throw new IllegalStateException("Only active members can be remove from a workspace");
+        }
+
+        workspaceMemberRepository.delete(member);
     }
 }

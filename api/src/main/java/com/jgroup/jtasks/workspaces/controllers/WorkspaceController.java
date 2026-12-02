@@ -77,6 +77,18 @@ public class WorkspaceController {
         return ResponseEntity.ok(workspaceService.updateMembership(workspaceId, memberId, request));
     }
 
+    @DeleteMapping("/{workspaceId}/members/{memberId}")
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_MEMBER_REMOVE
+        )
+    """)
+    public ResponseEntity<Void> removeMember(@PathVariable UUID workspaceId, @PathVariable UUID memberId) {
+        workspaceService.removeMember(workspaceId, memberId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PreAuthorize("""
         @workspaceAuthorizationService.hasPrivilege(
             authentication.principal.id, #workspaceId,

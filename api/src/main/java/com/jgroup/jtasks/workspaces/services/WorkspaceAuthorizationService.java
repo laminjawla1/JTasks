@@ -15,11 +15,6 @@ public class WorkspaceAuthorizationService {
     private final WorkspaceMemberRepository workspaceMemberRepository;
 
     public boolean hasPrivilege(UUID userId, UUID workspaceId, Privileges privilege) {
-        return workspaceMemberRepository.existsByUserIdAndWorkspaceIdAndRolesPrivilegesNameAndStatusEquals(
-            userId,
-            workspaceId,
-            privilege,
-            MembershipStatus.ACTIVE
-        );
+        return workspaceMemberRepository.hasPrivilege(userId, workspaceId, privilege, MembershipStatus.ACTIVE);
     }
 }
