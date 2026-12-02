@@ -128,12 +128,6 @@ public class WorkspaceController {
         return ResponseEntity.noContent().build();
     }
 
-    @PreAuthorize("""
-        @workspaceAuthorizationService.hasPrivilege(
-            authentication.principal.id, #workspaceId,
-            T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_INVITATION_READ
-        )
-    """)
     @GetMapping("/{workspaceId}/members/invitations/{token}")
     public ResponseEntity<WorkspaceMemberInvitationResponse> getInvitation(
             @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable String token) {
