@@ -25,14 +25,10 @@ import { Plus } from "lucide-react"
 import CreateProject from "./CreateProject"
 import { useState } from "react"
 import { Project } from "@/definitions"
-import { useContextStore } from "@/store/contextStore"
-import { useProjectsStore, useWorkspaceStore } from "@/store/store"
+import { useActiveWorkspaceStore, useProjectsStore } from "@/store/store"
 import { Badge } from "@/components/ui/badge"
 
 const Projects = () => {
-  const { workspaces } = useWorkspaceStore()
-  const activeWorkspaceId = useContextStore((s) => s.activeWorkspaceId)
-  const workspace = workspaces.find((w) => w.id === activeWorkspaceId)
   const { projects, update } = useProjectsStore()
   const [createProject, setCreateProject] = useState(false)
 
@@ -41,6 +37,7 @@ const Projects = () => {
       {createProject && (
         <CreateProject
           open={createProject}
+          onOpenChange={setCreateProject}
           onCreate={(project: Project) => {
             setCreateProject(false)
             update([project, ...projects])

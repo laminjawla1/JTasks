@@ -26,9 +26,9 @@ import {
 } from "@/components/ui/select"
 import { toast } from "@/components/ui/toast"
 import { FormErrors, Project, WorkspaceMember } from "@/definitions"
+import { workspaceMemberService } from "@/services/workspaceMembers"
 import { workspaceService } from "@/services/workspaces"
-import { useContextStore } from "@/store/contextStore"
-import { useWorkspaceStore } from "@/store/store"
+import { useActiveWorkspaceStore, useWorkspaceStore } from "@/store/store"
 import { UUID } from "crypto"
 import { Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
@@ -42,14 +42,17 @@ export interface CreateProject {
 
 interface CreateProjectProps {
   open: boolean
+  onOpenChange: (open: boolean) => void
   onCreate: (project: Project) => void
   render?: React.ReactElement
 }
 
-const CreateProject = ({ open, onCreate }: CreateProjectProps) => {
-  const { workspaces } = useWorkspaceStore()
-  const activeWorkspaceId = useContextStore((s) => s.activeWorkspaceId)
-  const workspace = workspaces.find((w) => w.id == activeWorkspaceId)
+const CreateProject = ({
+  open,
+  onOpenChange,
+  onCreate,
+}: CreateProjectProps) => {
+  const { activeWorkspace } = useActiveWorkspaceStore()
 
   const [loading, setLoading] = useState(false)
   const [users, setUsers] = useState<
@@ -64,7 +67,9 @@ const CreateProject = ({ open, onCreate }: CreateProjectProps) => {
   const fetchMembers = async () => {
     try {
       setLoading(true)
-      const response = await workspaceService.getMembers(workspace?.id as UUID)
+      const response = await workspaceMemberService.getAll(
+        activeWorkspace?.id as UUID
+      )
       if (!response.ok) return
       const members = await response.json()
       setUsers(
@@ -93,7 +98,7 @@ const CreateProject = ({ open, onCreate }: CreateProjectProps) => {
         endDate,
       }
       const response = await workspaceService.createProject(
-        activeWorkspaceId as UUID,
+        activeWorkspace?.id as UUID,
         payload
       )
       if (response.ok) {
@@ -122,7 +127,7 @@ const CreateProject = ({ open, onCreate }: CreateProjectProps) => {
   }
 
   return (
-    <Dialog open={open} onOpenChange={() => onCreate}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <form>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
@@ -144,7 +149,7 @@ const CreateProject = ({ open, onCreate }: CreateProjectProps) => {
                   id="workspace"
                   name="workspace"
                   required
-                  value={workspace?.name}
+                  value={activeWorkspace?.name}
                 />
               </Field>
 
