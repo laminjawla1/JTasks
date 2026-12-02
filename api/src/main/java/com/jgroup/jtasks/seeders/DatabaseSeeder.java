@@ -1,28 +1,27 @@
 package com.jgroup.jtasks.seeders;
 
-import com.jgroup.jtasks.authorization.privileges.Privilege;
-import com.jgroup.jtasks.authorization.privileges.PrivilegeRepository;
-import com.jgroup.jtasks.authorization.privileges.Privileges;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-
 @Slf4j
 @Configuration
+@RequiredArgsConstructor
 public class DatabaseSeeder {
+
+    private final PrivilegeSeeder privilegeSeeder;
+
     @Bean
-    CommandLineRunner seedDatabase(PrivilegeRepository privilegeRepository) {
+    CommandLineRunner seedDatabase() {
         return _ -> {
-            log.info("Seeding privileges");
-            for (Privileges privilege : Privileges.values()) {
-                if (!privilegeRepository.existsByName(privilege)) {
-                    Privilege obj = new Privilege(privilege);
-                    privilegeRepository.save(obj);
-                }
-            }
-            log.info("Done seeding privileges");
+            log.info("Starting database seeding");
+
+            privilegeSeeder.seedPrivileges();
+            privilegeSeeder.synchronizeOwnerPrivileges();
+
+            log.info("Database seeding completed");
         };
     }
 }

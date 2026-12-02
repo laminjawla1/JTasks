@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class JTasksUserDetailService implements UserDetailsService {
     private final UserRepository userRepository;
 
+    @SuppressWarnings("NullableProblems")
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(@NonNull String email) throws UsernameNotFoundException {

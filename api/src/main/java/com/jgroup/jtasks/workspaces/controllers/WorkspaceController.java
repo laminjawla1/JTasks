@@ -28,7 +28,6 @@ public class WorkspaceController {
     }
 
     @PostMapping
-    @PreAuthorize("authentication.principal.emailVerified")
     public ResponseEntity<WorkspaceResponse> create(
             @AuthenticationPrincipal User user, @Valid @RequestBody WorkspaceRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(workspaceService.create(user, request));
@@ -56,11 +55,23 @@ public class WorkspaceController {
     }
 
     @GetMapping("/{workspaceId}/members")
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_MEMBER_READ
+        )
+    """)
     public ResponseEntity<List<WorkspaceMemberResponse>> getMembers(
             @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
         return ResponseEntity.ok(workspaceService.getMembers(currentUser, workspaceId));
     }
 
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_INVITATION_CREATE
+        )
+    """)
     @PostMapping("/{workspaceId}/members/invitations")
     public ResponseEntity<MessageResponse> inviteMember(
             @AuthenticationPrincipal User currentUser,
@@ -70,11 +81,23 @@ public class WorkspaceController {
     }
 
     @GetMapping("/{workspaceId}/members/invitations")
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_INVITATION_READ
+        )
+    """)
     public ResponseEntity<List<WorkspaceMemberInvitationResponse>> getInvitations(
             @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
         return ResponseEntity.ok(workspaceService.getInvitations(currentUser, workspaceId));
     }
 
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_INVITATION_REVOKE
+        )
+    """)
     @PatchMapping("/{workspaceId}/members/invitations/{invitationId}")
     public ResponseEntity<Void> revokeInvitation(
             @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable UUID invitationId) {
@@ -82,6 +105,12 @@ public class WorkspaceController {
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_INVITATION_READ
+        )
+    """)
     @GetMapping("/{workspaceId}/members/invitations/{token}")
     public ResponseEntity<WorkspaceMemberInvitationResponse> getInvitation(
             @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable String token) {
@@ -102,6 +131,12 @@ public class WorkspaceController {
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_AUDIT_READ
+        )
+    """)
     @GetMapping("/{workspaceId}/audit-logs")
     public ResponseEntity<List<AuditLogResponse>> getAuditLogs(
             @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {

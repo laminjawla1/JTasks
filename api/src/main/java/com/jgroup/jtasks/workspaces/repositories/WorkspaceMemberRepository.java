@@ -1,5 +1,6 @@
 package com.jgroup.jtasks.workspaces.repositories;
 
+import com.jgroup.jtasks.authorization.privileges.Privileges;
 import com.jgroup.jtasks.commons.MembershipStatus;
 import com.jgroup.jtasks.workspaces.domains.WorkspaceMember;
 import jakarta.validation.constraints.Email;
@@ -32,4 +33,6 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
     List<WorkspaceMember> findAllByWorkspaceId(UUID workspaceId, MembershipStatus status);
 
     boolean existsByWorkspaceIdAndUser_Email(UUID id, @NotNull @NotBlank @Email String email);
+
+    boolean existsByUserIdAndWorkspaceIdAndRolesPrivilegesNameAndStatusEquals(UUID userId, UUID workspaceId, Privileges privilege, MembershipStatus membershipStatus);
 }

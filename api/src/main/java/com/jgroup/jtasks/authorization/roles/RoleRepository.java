@@ -32,4 +32,6 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
         AND member.user.id = :userId
     """)
     Optional<Role> findByUserWorkspaceAndId(UUID userId, UUID workspaceId, UUID roleId);
+
+    List<Role> findAllBySystemRoleTrue();
 }
