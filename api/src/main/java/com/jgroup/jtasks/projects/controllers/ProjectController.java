@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,9 +24,14 @@ public class ProjectController {
     private final ProjectService projectService;
 
     @GetMapping
-    public ResponseEntity<List<ProjectResponse>> getAll(
-            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
-        return ResponseEntity.ok(projectService.getAll(currentUser, workspaceId));
+    @PreAuthorize("""
+        @workspaceAuthorizationService.hasPrivilege(
+            authentication.principal.id, #workspaceId,
+            T(com.jgroup.jtasks.authorization.privileges.Privileges).PROJECTS_PROJECT_READ
+        )
+    """)
+    public ResponseEntity<List<ProjectResponse>> getAll(@PathVariable UUID workspaceId) {
+        return ResponseEntity.ok(projectService.getAll(workspaceId));
     }
 
     @PostMapping

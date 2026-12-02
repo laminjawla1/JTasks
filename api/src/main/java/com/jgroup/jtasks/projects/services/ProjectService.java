@@ -61,9 +61,8 @@ public class ProjectService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProjectResponse> getAll(User currentUser, UUID workspaceId) {
-        return projectRepository.findAllByWorkspaceAndMember(workspaceId, currentUser.getId())
-                .stream().map(Project::response).toList();
+    public List<ProjectResponse> getAll(UUID workspaceId) {
+        return projectRepository.findAllByWorkspaceId(workspaceId).stream().map(Project::response).toList();
     }
 
     @Transactional
