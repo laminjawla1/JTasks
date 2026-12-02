@@ -37,7 +37,7 @@ public class EmailService {
     private String frontendWorkspaceInviteUrl;
 
 
-    @Async
+    @Async("asyncExecutor")
     public void sendOtpEmail(String recipient, String otp) {
 
         Context context = new Context();
@@ -67,7 +67,7 @@ public class EmailService {
         }
     }
 
-    @Async
+    @Async("asyncExecutor")
     public void sendWorkspaceInvitationLink(String recipient, String rawToken, Workspace workspace) {
         String link = frontendWorkspaceInviteUrl.formatted(workspace.getId(), rawToken);
         Context context = new Context();

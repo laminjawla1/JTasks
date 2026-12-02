@@ -64,4 +64,21 @@ public interface WorkspaceMemberInvitationRepository extends JpaRepository<Works
         WHERE workspace.id = :workspaceId AND member.user.id = :memberId AND invitation.id = :invitationId
     """)
     Optional<WorkspaceMemberInvitation> findAllByUserAndWorkspaceAndId(UUID memberId, UUID workspaceId, UUID invitationId);
+
+    @Query("""
+        SELECT invitation FROM WorkspaceMemberInvitation invitation
+        LEFT JOIN FETCH invitation.workspace workspace
+        WHERE workspace.id = :workspaceId
+            AND invitation.tokenHash = :tokenHash
+            AND invitation.email = :email
+            AND invitation.status = :status
+            AND invitation.expiresAt > :now
+    """)
+    Optional<WorkspaceMemberInvitation> getInvitation(
+            String email,
+            UUID workspaceId,
+            String tokenHash,
+            WorkspaceMemberInvitationStatus status,
+            Instant now
+    );
 }

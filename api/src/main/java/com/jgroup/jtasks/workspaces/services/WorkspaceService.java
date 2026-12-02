@@ -90,8 +90,7 @@ public class WorkspaceService {
         member.addRole(role);
         workspace = workspaceRepository.save(workspace);
 
-        log.info("Workspace '{}' created successfully. Workspace ID: {}",
-                workspace.getName(), workspace.getId());
+        log.info("Workspace '{}' created successfully. Workspace ID: {}", workspace.getName(), workspace.getId());
         return workspace.response();
     }
 
@@ -158,9 +157,12 @@ public class WorkspaceService {
 
     @Transactional(readOnly = true)
     public List<WorkspaceMemberResponse> getMembers(User currentUser, UUID workspaceId) {
-        var user = userRepository.findById(currentUser.getId()).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        var user = userRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
         workspaceMemberRepository.findByUserIdAndWorkspaceId(user.getId(), workspaceId)
                 .orElseThrow(() -> new AccessDeniedException("You are not authorised to view this workspace"));
+
         return workspaceMemberRepository.findAllByWorkspaceId(workspaceId, MembershipStatus.ACTIVE)
                 .stream().map(WorkspaceMember::response).toList();
     }
@@ -246,5 +248,67 @@ public class WorkspaceService {
         }
 
         invitation.setStatus(WorkspaceMemberInvitationStatus.REVOKED);
+    }
+
+    @Transactional(readOnly = true)
+    public WorkspaceMemberInvitationResponse getInvitation(User currentUser, UUID workspaceId, String token) {
+        return workspaceMemberInvitationRepository
+                .getInvitation(
+                        currentUser.getEmail(),
+                        workspaceId,
+                        hashToken(token),
+                        WorkspaceMemberInvitationStatus.PENDING,
+                        Instant.now())
+                .orElseThrow(() -> new EntityNotFoundException("Invitation to found"))
+                .response();
+    }
+
+    @Transactional
+    public void acceptInvitation(User currentUser, UUID workspaceId, String token) {
+        User user = userRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        WorkspaceMemberInvitation invitation = workspaceMemberInvitationRepository.getInvitation(
+            user.getEmail(),
+            workspaceId,
+            hashToken(token),
+            WorkspaceMemberInvitationStatus.PENDING,
+            Instant.now())
+        .orElseThrow(() -> new EntityNotFoundException("Invitation to found"));
+
+        Workspace workspace = invitation.getWorkspace();
+
+        if (invitation.getStatus() != WorkspaceMemberInvitationStatus.PENDING) {
+            throw new IllegalStateException("Only pending workspaces can be accepted");
+        }
+
+        List<Role> roles = roleRepository.findAllById(invitation.getRoles().stream().map(Role::getId).toList());
+
+        WorkspaceMember member = new WorkspaceMember();
+        member.setWorkspace(workspace);
+        member.setUser(user);
+        member.setStatus(MembershipStatus.ACTIVE);
+        member.setRoles(new HashSet<>(roles));
+        member = workspaceMemberRepository.save(member);
+        workspace.getMembers().add(member);
+        user.getMemberships().add(member);
+
+        invitation.setStatus(WorkspaceMemberInvitationStatus.ACCEPTED);
+    }
+
+    @Transactional
+    public void declineInvitation(User currentUser, UUID workspaceId, String token) {
+        WorkspaceMemberInvitation invitation = workspaceMemberInvitationRepository.getInvitation(
+                currentUser.getEmail(),
+                workspaceId,
+                hashToken(token),
+                WorkspaceMemberInvitationStatus.PENDING,
+                Instant.now())
+        .orElseThrow(() -> new EntityNotFoundException("Invitation to found"));
+
+        if (invitation.getStatus() != WorkspaceMemberInvitationStatus.PENDING) {
+            throw new IllegalStateException("Only pending workspaces can be decline");
+        }
+        invitation.setStatus(WorkspaceMemberInvitationStatus.DECLINED);
     }
 }

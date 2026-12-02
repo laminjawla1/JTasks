@@ -35,7 +35,8 @@ public class WorkspaceController {
     }
 
     @GetMapping("/{workspaceId}")
-    public ResponseEntity<WorkspaceResponse> get(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
+    public ResponseEntity<WorkspaceResponse> get(
+            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
         return ResponseEntity.ok(workspaceService.get(currentUser, workspaceId));
     }
 
@@ -55,7 +56,8 @@ public class WorkspaceController {
     }
 
     @GetMapping("/{workspaceId}/members")
-    public ResponseEntity<List<WorkspaceMemberResponse>> getMembers(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
+    public ResponseEntity<List<WorkspaceMemberResponse>> getMembers(
+            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
         return ResponseEntity.ok(workspaceService.getMembers(currentUser, workspaceId));
     }
 
@@ -69,20 +71,40 @@ public class WorkspaceController {
 
     @GetMapping("/{workspaceId}/members/invitations")
     public ResponseEntity<List<WorkspaceMemberInvitationResponse>> getInvitations(
-            @AuthenticationPrincipal User currentUser,
-            @PathVariable UUID workspaceId) {
+            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
         return ResponseEntity.ok(workspaceService.getInvitations(currentUser, workspaceId));
     }
 
     @PatchMapping("/{workspaceId}/members/invitations/{invitationId}")
-    public ResponseEntity<Void> revokeInvitation(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable UUID invitationId) {
+    public ResponseEntity<Void> revokeInvitation(
+            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable UUID invitationId) {
         workspaceService.revokeInvitation(currentUser, workspaceId, invitationId);
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/{workspaceId}/members/invitations/{token}")
+    public ResponseEntity<WorkspaceMemberInvitationResponse> getInvitation(
+            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable String token) {
+        return ResponseEntity.ok(workspaceService.getInvitation(currentUser, workspaceId, token));
+    }
+
+    @PatchMapping("/{workspaceId}/members/invitations/{token}/accept")
+    public ResponseEntity<Void> acceptInvitation(
+            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable String token) {
+        workspaceService.acceptInvitation(currentUser, workspaceId, token);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{workspaceId}/members/invitations/{token}/decline")
+    public ResponseEntity<Void> declineInvitation(
+            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId, @PathVariable String token) {
+        workspaceService.declineInvitation(currentUser, workspaceId, token);
+        return ResponseEntity.noContent().build();
+    }
 
     @GetMapping("/{workspaceId}/audit-logs")
-    public ResponseEntity<List<AuditLogResponse>> getAuditLogs(@AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
+    public ResponseEntity<List<AuditLogResponse>> getAuditLogs(
+            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
         return ResponseEntity.ok(workspaceService.getAuditLogs(currentUser, workspaceId));
     }
 }

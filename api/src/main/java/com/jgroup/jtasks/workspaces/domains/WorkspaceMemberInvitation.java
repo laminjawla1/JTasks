@@ -54,6 +54,7 @@ public class WorkspaceMemberInvitation extends BaseEntity {
     public WorkspaceMemberInvitationResponse response() {
         return new WorkspaceMemberInvitationResponse(
                 getId(),
+                workspace.response(),
                 email,
                 expiresAt,
                 roles.stream().map(Role::response).collect(Collectors.toSet()),

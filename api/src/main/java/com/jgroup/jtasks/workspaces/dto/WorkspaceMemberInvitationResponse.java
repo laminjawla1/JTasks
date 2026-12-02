@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public record WorkspaceMemberInvitationResponse(
         UUID id,
+        WorkspaceResponse workspace,
         String email,
         Instant expiresAt,
         Set<RoleResponse> roles,
