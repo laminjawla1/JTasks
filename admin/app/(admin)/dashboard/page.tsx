@@ -67,7 +67,7 @@ function Stat({
   )
 }
 
-function EmptyState({
+export function EmptyState({
   title,
   description,
   children,

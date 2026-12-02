@@ -49,16 +49,7 @@ export const workspaceService = {
       method: "DELETE",
     }),
 
-  getInvitations: (workspaceId: UUID) =>
-    apiRequest(`/workspaces/${workspaceId}/members/invitations`),
 
-  revokeInvitation: (workspaceId: UUID, invitationId: UUID) =>
-    apiRequest(
-      `/workspaces/${workspaceId}/members/invitations/${invitationId}`,
-      {
-        method: "PATCH",
-      }
-    ),
 
   transferOwnership: (workspaceId: UUID, data: { memberId: UUID }) =>
     apiRequest(`/workspaces/${workspaceId}/transfer`, {

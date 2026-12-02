@@ -51,6 +51,7 @@ export interface Project extends BaseEntity {
 }
 
 export interface WorkspaceInvitation extends BaseEntity {
+  workspace: Workspace
   email: string
   expiresAt: Date
   roles: Role[]

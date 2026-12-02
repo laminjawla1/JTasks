@@ -92,8 +92,6 @@ const VerifyEmail = () => {
     }
   }
 
-  // Count down one second at a time. Re-runs after each tick and cleans up
-  // its timer, so there is only ever one timer and it stops at 0.
   useEffect(() => {
     if (nextOTPIn <= 0) return
     const timer = setTimeout(() => setNextOTPIn((prev) => prev - 1), 1000)

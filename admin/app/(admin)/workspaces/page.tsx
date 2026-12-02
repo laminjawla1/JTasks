@@ -1,9 +1,9 @@
 "use client"
-import { FormEvent, useState } from "react"
+
+import { useState } from "react"
 import CreateWorkspace from "./CreateWorkspace"
-import { Workspace } from "@/definitions"
 import { Button } from "@/components/ui/button"
-import { Loader2, Pencil, Plus, Settings, Trash } from "lucide-react"
+import { Plus } from "lucide-react"
 import {
   Card,
   CardAction,
@@ -13,108 +13,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 
 import { useWorkspaceStore } from "@/store/store"
-import UpdateWorkspace from "./UpdateWorkspace"
 import { Badge } from "@/components/ui/badge"
-import { workspaceService } from "@/services/workspaces"
-import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
 
 const Workspaces = () => {
   const router = useRouter()
   const { workspaces, update } = useWorkspaceStore()
   const [createWorkspace, setCreateWorkspace] = useState(false)
-  const [updateWorkspace, setUpdateWorkspace] = useState<Workspace | null>(null)
-  const [deleteWorkspace, setDeleteWorkspace] = useState<Workspace | null>(null)
-
-  const [openUpdateWorkspace, setOpenUpdateWorkspace] = useState(false)
-  const [openDeleteWorkspace, setOpenDeleteWorkspace] = useState(false)
-  const [loading, setLoading] = useState(false)
-
-  const handleDeleteWorkspace = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!deleteWorkspace) return
-    try {
-      setLoading(true)
-      const response = await workspaceService.deleteWorkspace(
-        deleteWorkspace.id
-      )
-      if (response.ok) {
-        update(workspaces.filter((w) => w.id !== deleteWorkspace.id))
-        setOpenDeleteWorkspace(false)
-        toast.add({
-          type: "success",
-          description: "Workspace deleted successfully",
-        })
-      } else {
-        const data = await response.json()
-        toast.add({
-          type: "error",
-          description: data?.message || "Unable to delete workspace",
-          priority: "high",
-        })
-      }
-    } catch (error) {
-      console.error(error)
-    } finally {
-      setLoading(false)
-    }
-  }
 
   return (
     <>
       {createWorkspace && (
         <CreateWorkspace open={createWorkspace} setOpen={setCreateWorkspace} />
-      )}
-
-      {updateWorkspace && (
-        <UpdateWorkspace
-          workspace={updateWorkspace}
-          open={openUpdateWorkspace}
-          setOpen={setOpenUpdateWorkspace}
-        />
-      )}
-
-      {deleteWorkspace && (
-        <Dialog
-          open={openDeleteWorkspace}
-          onOpenChange={setOpenDeleteWorkspace}
-        >
-          <DialogContent className="sm:max-w-md">
-            <form onSubmit={handleDeleteWorkspace} className="grid gap-4">
-              <DialogHeader>
-                <DialogTitle>Delete workspace</DialogTitle>
-                <DialogDescription>
-                  Are you sure you want to delete{" "}
-                  <span className="font-medium text-foreground">
-                    {deleteWorkspace.name}
-                  </span>
-                  ? This action cannot be undone.
-                </DialogDescription>
-              </DialogHeader>
-
-              <DialogFooter>
-                <DialogClose
-                  render={<Button variant="outline">Cancel</Button>}
-                />
-                <Button disabled={loading} type="submit" variant="destructive">
-                  {loading && <Loader2 className="animate-spin" />}
-                  Delete
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
       )}
 
       <div className="space-y-6">

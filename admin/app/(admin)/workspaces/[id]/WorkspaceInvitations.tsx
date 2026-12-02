@@ -28,6 +28,7 @@ import { RoleOption } from "./RoleMultiSelect"
 import { workspaceService } from "@/services/workspaces"
 import InviteMember from "./InviteMember"
 import { Badge } from "@/components/ui/badge"
+import { workspaceMemberService } from "@/services/workspaceMembers"
 
 interface WorkspaceInvitationsProps {
   workspace: Workspace
@@ -58,10 +59,9 @@ const WorkspaceInvitations = ({
     if (!workspace) return
     try {
       setLoading(true)
-      const response = await workspaceService.getInvitations(workspace.id)
+      const response = await workspaceMemberService.getInvitations(workspace.id)
       if (response.ok) {
         const data = await response.json()
-        console.log(data)
         setInvitations(data)
       }
     } catch (error) {
@@ -83,7 +83,7 @@ const WorkspaceInvitations = ({
     if (!workspace || !revokeTarget) return
     try {
       setRevoking(true)
-      const response = await workspaceService.revokeInvitation(
+      const response = await workspaceMemberService.revokeInvitation(
         workspace.id,
         revokeTarget.id
       )

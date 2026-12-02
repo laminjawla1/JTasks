@@ -11,6 +11,36 @@ export const workspaceMemberService = {
       body: data as unknown as BodyInit,
     }),
 
+  getInvitations: (workspaceId: UUID) =>
+    apiRequest(`/workspaces/${workspaceId}/members/invitations`),
+
+  getInvitation: (workspaceId: UUID, token: string) =>
+    apiRequest(`/workspaces/${workspaceId}/members/invitations/${token}`),
+
+  acceptInvitation: (workspaceId: UUID, token: string) =>
+    apiRequest(
+      `/workspaces/${workspaceId}/members/invitations/${token}/accept`,
+      {
+        method: "PATCH",
+      }
+    ),
+
+  declineInvitation: (workspaceId: UUID, token: string) =>
+    apiRequest(
+      `/workspaces/${workspaceId}/members/invitations/${token}/decline`,
+      {
+        method: "PATCH",
+      }
+    ),
+
+  revokeInvitation: (workspaceId: UUID, invitationId: UUID) =>
+    apiRequest(
+      `/workspaces/${workspaceId}/members/invitations/${invitationId}`,
+      {
+        method: "PATCH",
+      }
+    ),
+
   removeMember: (workspaceId: UUID, workspaceMemberId: UUID) =>
     apiRequest(`/workspaces/${workspaceId}/members/${workspaceMemberId}`, {
       method: "DELETE",

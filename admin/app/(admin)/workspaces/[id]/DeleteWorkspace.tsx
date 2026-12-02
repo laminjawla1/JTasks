@@ -58,7 +58,7 @@ const DeleteWorkspace = ({
         const data = await response.json().catch(() => null)
         toast.add({
           type: "error",
-          description: data?.message || "Unable to delete workspace",
+          description: data?.errors.message || "Unable to delete workspace",
           priority: "high",
         })
       }

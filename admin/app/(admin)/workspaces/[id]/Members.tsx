@@ -85,6 +85,12 @@ const Members = ({ workspace }: { workspace: Workspace | null }) => {
       if (response.ok) {
         const data = await response.json()
         setMembers(data)
+      } else {
+        const data = await response.json()
+        toast.add({
+          type: "error",
+          description: data.errors.message,
+        })
       }
     } catch (error) {
       toast.add({
