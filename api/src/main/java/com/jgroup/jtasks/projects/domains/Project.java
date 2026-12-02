@@ -22,6 +22,9 @@ public class Project extends BaseEntity {
     @Column(nullable = false)
     private String name;
 
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "workspace_id")
     private Workspace workspace;
@@ -51,7 +54,15 @@ public class Project extends BaseEntity {
 
     public ProjectResponse response() {
         return new ProjectResponse(
-            getId(), name, workspace.response(), lead.response(), status, visibility, startDate, endDate
+            getId(),
+                name,
+                description,
+                workspace.response(),
+                lead.response(),
+                status,
+                visibility,
+                startDate,
+                endDate
         );
     }
 

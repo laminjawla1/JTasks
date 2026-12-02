@@ -42,6 +42,7 @@ public class ProjectService {
 
         Project project = new Project();
         project.setName(request.name());
+        project.setDescription(request.description());
         project.setWorkspace(workspace);
         project.setLead(lead.getUser());
         project.setStatus(ProjectStatus.PENDING);

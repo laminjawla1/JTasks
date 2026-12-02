@@ -130,16 +130,17 @@ CREATE TABLE role_privileges
 
 CREATE TABLE projects
 (
-    id           UUID         NOT NULL,
-    name         VARCHAR(255) NOT NULL,
-    workspace_id UUID         NOT NULL,
-    lead_id      UUID         NOT NULL,
-    status       VARCHAR(50)  NOT NULL DEFAULT 'PENDING',
-    visibility   VARCHAR(50)  NOT NULL,
-    created_at   TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    updated_at   TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    start_date   DATE         NOT NULL,
-    end_date     DATE,
+    id              UUID            NOT NULL,
+    name            VARCHAR(255)    NOT NULL,
+    description     TEXT,
+    workspace_id    UUID            NOT NULL,
+    lead_id         UUID            NOT NULL,
+    status          VARCHAR(50)     NOT NULL    DEFAULT 'PENDING',
+    visibility      VARCHAR(50)     NOT NULL,
+    created_at      TIMESTAMPTZ     NOT NULL    DEFAULT now(),
+    updated_at      TIMESTAMPTZ     NOT NULL    DEFAULT now(),
+    start_date      DATE            NOT NULL,
+    end_date        DATE,
 
     CONSTRAINT pk_projects_id PRIMARY KEY (id),
     CONSTRAINT fk_projects_workspace_id FOREIGN KEY (workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE,

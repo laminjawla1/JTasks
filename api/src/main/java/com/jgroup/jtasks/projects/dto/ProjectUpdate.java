@@ -16,6 +16,8 @@ public record ProjectUpdate(
         @Size(min = 3, max = 100)
         String name,
 
+        String description,
+
         @NotNull
         UUID leadId,
 
