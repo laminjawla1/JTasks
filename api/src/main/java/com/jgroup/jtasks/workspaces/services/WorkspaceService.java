@@ -156,14 +156,8 @@ public class WorkspaceService {
     }
 
     @Transactional(readOnly = true)
-    public List<WorkspaceMemberResponse> getMembers(User currentUser, UUID workspaceId) {
-        var user = userRepository.findById(currentUser.getId())
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-
-        workspaceMemberRepository.findByUserIdAndWorkspaceId(user.getId(), workspaceId)
-                .orElseThrow(() -> new AccessDeniedException("You are not authorised to view this workspace"));
-
-        return workspaceMemberRepository.findAllByWorkspaceId(workspaceId, MembershipStatus.ACTIVE)
+    public List<WorkspaceMemberResponse> getMembers(UUID workspaceId) {
+        return workspaceMemberRepository.findAllByWorkspaceId(workspaceId)
                 .stream().map(WorkspaceMember::response).toList();
     }
 

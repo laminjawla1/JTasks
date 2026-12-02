@@ -61,9 +61,8 @@ public class WorkspaceController {
             T(com.jgroup.jtasks.authorization.privileges.Privileges).WORKSPACE_MEMBER_READ
         )
     """)
-    public ResponseEntity<List<WorkspaceMemberResponse>> getMembers(
-            @AuthenticationPrincipal User currentUser, @PathVariable UUID workspaceId) {
-        return ResponseEntity.ok(workspaceService.getMembers(currentUser, workspaceId));
+    public ResponseEntity<List<WorkspaceMemberResponse>> getMembers(@PathVariable UUID workspaceId) {
+        return ResponseEntity.ok(workspaceService.getMembers(workspaceId));
     }
 
     @PatchMapping("/{workspaceId}/members/{memberId}")

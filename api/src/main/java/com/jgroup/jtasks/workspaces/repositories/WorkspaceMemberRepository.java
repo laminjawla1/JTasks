@@ -25,12 +25,7 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
     """)
     List<WorkspaceMember> findAllByUserIdAndStatusEquals(UUID userId, MembershipStatus status);
 
-    @Query("""
-        SELECT membership FROM WorkspaceMember membership
-        LEFT JOIN FETCH membership.workspace workspace
-        WHERE workspace.id = :workspaceId AND membership.status = :status
-    """)
-    List<WorkspaceMember> findAllByWorkspaceId(UUID workspaceId, MembershipStatus status);
+    List<WorkspaceMember> findAllByWorkspaceId(UUID workspaceId);
 
     boolean existsByWorkspaceIdAndUser_Email(UUID id, @NotNull @NotBlank @Email String email);
 
