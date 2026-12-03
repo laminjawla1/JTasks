@@ -29,33 +29,31 @@ import { toast } from "@/components/ui/toast"
 import { FormErrors, Project, WorkspaceMember } from "@/definitions"
 import { workspaceMemberService } from "@/services/workspaceMembers"
 import { workspaceService } from "@/services/workspaces"
-import { useActiveWorkspaceStore } from "@/store/store"
+import { useActiveWorkspaceStore, useWorkspaceStore } from "@/store/store"
 import { UUID } from "crypto"
 import { Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
 
 // ASSUMPTION: align with your ProjectVisibility enum
-const VISIBILITY_OPTIONS = [
+const VISIBILITIES = [
   {
     value: "PRIVATE",
     label: "Private",
-    description: "Only people added to the project can see it.",
+    description: "Only project members can see this project.",
   },
   {
     value: "PUBLIC",
     label: "Public",
-    description: "Everyone in the workspace can see it.",
+    description: "Everyone in the workspace can see this project.",
   },
 ]
-
-export type ProjectVisibility = "PRIVATE" | "PUBLIC"
 
 export interface CreateProject {
   name: string
   leadId: UUID
   startDate: Date
   endDate: Date | null
-  visibility: ProjectVisibility
+  visibility: string
 }
 
 interface CreateProjectProps {
@@ -64,9 +62,6 @@ interface CreateProjectProps {
   onCreate: (project: Project) => void
   render?: React.ReactElement
 }
-
-const toDateInput = (date: Date | null) =>
-  date ? date.toISOString().slice(0, 10) : undefined
 
 const CreateProject = ({
   open,
@@ -83,11 +78,12 @@ const CreateProject = ({
   const [leadId, setLeadId] = useState<UUID | null>()
   const [startDate, setStartDate] = useState<Date | null>(null)
   const [endDate, setEndDate] = useState<Date | null>(null)
-  const [visibility, setVisibility] = useState<ProjectVisibility>("PRIVATE")
+  const [visibility, setVisibility] = useState<string>("PRIVATE")
   const [errors, setErrors] = useState<FormErrors>({})
 
-  // The backend only accepts today or later for both dates
+  // The API only accepts today or later for both dates
   const today = new Date().toISOString().slice(0, 10)
+  const endMin = startDate ? startDate.toISOString().slice(0, 10) : today
 
   const fetchMembers = async () => {
     try {
@@ -116,7 +112,6 @@ const CreateProject = ({
   const createProject = async () => {
     try {
       setLoading(true)
-      setErrors({})
       const payload: CreateProject = {
         name: name,
         leadId: leadId as UUID,
@@ -152,10 +147,6 @@ const CreateProject = ({
       setLoading(false)
     }
   }
-
-  const selectedVisibility = VISIBILITY_OPTIONS.find(
-    (o) => o.value === visibility
-  )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -261,7 +252,7 @@ const CreateProject = ({
                   id="endDate"
                   name="endDate"
                   type="date"
-                  min={toDateInput(startDate) ?? today}
+                  min={endMin}
                   disabled={loading}
                   onChange={(e) =>
                     setEndDate(e.target.value ? new Date(e.target.value) : null)
@@ -277,11 +268,9 @@ const CreateProject = ({
               >
                 <FieldLabel htmlFor="visibility">Visibility</FieldLabel>
                 <Select
-                  items={VISIBILITY_OPTIONS}
+                  items={VISIBILITIES}
                   value={visibility}
-                  onValueChange={(value) =>
-                    value && setVisibility(value as ProjectVisibility)
-                  }
+                  onValueChange={(value) => value && setVisibility(value)}
                   disabled={loading}
                 >
                   <SelectTrigger
@@ -292,15 +281,18 @@ const CreateProject = ({
                     <SelectValue placeholder="Select visibility" />
                   </SelectTrigger>
                   <SelectContent>
-                    {VISIBILITY_OPTIONS.map((o) => (
-                      <SelectItem key={o.value} value={o.value}>
-                        {o.label}
+                    {VISIBILITIES.map((v) => (
+                      <SelectItem key={v.value} value={v.value}>
+                        {v.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 <FieldDescription>
-                  {selectedVisibility?.description}
+                  {
+                    VISIBILITIES.find((v) => v.value === visibility)
+                      ?.description
+                  }
                 </FieldDescription>
                 {errors.visibility && (
                   <FieldError>{errors.visibility}</FieldError>
@@ -311,11 +303,7 @@ const CreateProject = ({
 
           <DialogFooter>
             <DialogClose render={<Button variant="outline">Cancel</Button>} />
-            <Button
-              disabled={loading || !name.trim() || !leadId || !startDate}
-              type="submit"
-              onClick={createProject}
-            >
+            <Button disabled={loading} type="submit" onClick={createProject}>
               {loading && <Loader2 className="animate-spin" />}
               Create project
             </Button>

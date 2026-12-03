@@ -46,6 +46,12 @@ const badgeVariants = cva(
           "bg-emerald-500/10 text-emerald-700 focus-visible:ring-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400 [a]:hover:bg-emerald-500/20",
         INACTIVE:
           "bg-slate-500/10 text-slate-700 focus-visible:ring-slate-500/20 dark:bg-slate-500/20 dark:text-slate-400 [a]:hover:bg-slate-500/20",
+
+        // Project visibility
+        PUBLIC:
+          "bg-emerald-500/10 text-emerald-700 focus-visible:ring-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400 [a]:hover:bg-emerald-500/20",
+        PRIVATE:
+          "bg-slate-500/10 text-slate-700 focus-visible:ring-slate-500/20 dark:bg-slate-500/20 dark:text-slate-400 [a]:hover:bg-slate-500/20",
       },
     },
     defaultVariants: {

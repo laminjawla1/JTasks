@@ -2,8 +2,8 @@ import { UUID } from "crypto"
 
 export interface BaseEntity {
   id: UUID
-  createdAt: Date
-  updatedAt: Date
+  createdAt: string
+  updatedAt: string
 }
 
 export interface User extends BaseEntity {
@@ -44,16 +44,19 @@ export interface WorkspaceMember extends BaseEntity {
 
 export interface Project extends BaseEntity {
   name: string
+  description: string
+  lead: User
   workspace: Workspace
   status: string
-  startDate: Date
-  endDate: Date
+  startDate: string
+  endDate: string
+  visibility: string
 }
 
 export interface WorkspaceInvitation extends BaseEntity {
   workspace: Workspace
   email: string
-  expiresAt: Date
+  expiresAt: string
   roles: Role[]
   status: string
 }
