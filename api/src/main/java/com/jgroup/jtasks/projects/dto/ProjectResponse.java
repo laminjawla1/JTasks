@@ -13,8 +13,8 @@ public record ProjectResponse(
         String name,
         String description,
         WorkspaceResponse workspace,
-        UserResponse user,
-        ProjectStatus projectStatus,
+        UserResponse lead,
+        ProjectStatus status,
         ProjectVisibility visibility,
         LocalDate startDate,
         LocalDate endDate) {
