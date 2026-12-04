@@ -1,6 +1,5 @@
-package com.jgroup.jtasks.projects.repositories;
+package com.jgroup.jtasks.projects.projects;
 
-import com.jgroup.jtasks.projects.domains.Project;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;

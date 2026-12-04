@@ -1,13 +1,10 @@
-package com.jgroup.jtasks.projects.services;
+package com.jgroup.jtasks.projects.projects;
 
 import com.jgroup.jtasks.projects.dto.ProjectRequest;
-import com.jgroup.jtasks.projects.dto.ProjectResponse;
-import com.jgroup.jtasks.projects.domains.Project;
-import com.jgroup.jtasks.projects.dto.ProjectUpdate;
 import com.jgroup.jtasks.projects.enums.*;
-import com.jgroup.jtasks.projects.repositories.ProjectRepository;
 import com.jgroup.jtasks.users.User;
 import com.jgroup.jtasks.users.UserRepository;
+import com.jgroup.jtasks.users.UserResponse;
 import com.jgroup.jtasks.workspaces.domains.WorkspaceMember;
 import com.jgroup.jtasks.workspaces.repositories.WorkspaceMemberRepository;
 import com.jgroup.jtasks.workspaces.domains.Workspace;
@@ -94,5 +91,12 @@ public class ProjectService {
         Project project = projectRepository.findByIdAndWorkspaceId(projectId, workspaceId)
                 .orElseThrow(() -> new EntityNotFoundException("Project not found"));
         projectRepository.delete(project);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserResponse> getMembers(UUID workspaceId, UUID projectId) {
+        return projectRepository.findByIdAndWorkspaceId(projectId, workspaceId)
+                .orElseThrow(() -> new EntityNotFoundException("Project not found"))
+                .getMembers().stream().map(User::response).toList();
     }
 }

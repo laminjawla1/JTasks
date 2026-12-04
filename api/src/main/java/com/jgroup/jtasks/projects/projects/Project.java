@@ -1,7 +1,6 @@
-package com.jgroup.jtasks.projects.domains;
+package com.jgroup.jtasks.projects.projects;
 
 import com.jgroup.jtasks.commons.BaseEntity;
-import com.jgroup.jtasks.projects.dto.ProjectResponse;
 import com.jgroup.jtasks.projects.enums.ProjectStatus;
 import com.jgroup.jtasks.projects.enums.ProjectVisibility;
 import com.jgroup.jtasks.users.User;
@@ -62,17 +61,14 @@ public class Project extends BaseEntity {
                 status,
                 visibility,
                 startDate,
-                endDate
+                endDate,
+                getCreatedAt(),
+                getUpdatedAt()
         );
     }
 
     public void addMember(User user) {
         this.members.add(user);
         user.getProjects().add(this);
-    }
-
-    public void removeMember(User user) {
-        this.members.remove(user);
-        user.getProjects().remove(this);
     }
 }

@@ -2,6 +2,7 @@ package com.jgroup.jtasks.projects.domains;
 
 import com.jgroup.jtasks.commons.BaseEntity;
 import com.jgroup.jtasks.projects.enums.TaskStatus;
+import com.jgroup.jtasks.projects.projects.Project;
 import com.jgroup.jtasks.users.User;
 import jakarta.persistence.*;
 import lombok.*;

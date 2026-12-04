@@ -1,5 +1,7 @@
 package com.jgroup.jtasks.projects.dto;
 
+import com.jgroup.jtasks.projects.projects.ProjectResponse;
+
 import java.time.Instant;
 import java.util.UUID;
 

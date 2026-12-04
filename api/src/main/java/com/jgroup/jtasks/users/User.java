@@ -3,7 +3,7 @@ package com.jgroup.jtasks.users;
 import com.jgroup.jtasks.authorization.privileges.Privilege;
 import com.jgroup.jtasks.authorization.roles.Role;
 import com.jgroup.jtasks.commons.BaseEntity;
-import com.jgroup.jtasks.projects.domains.Project;
+import com.jgroup.jtasks.projects.projects.Project;
 import com.jgroup.jtasks.projects.domains.Task;
 import com.jgroup.jtasks.workspaces.domains.WorkspaceMember;
 import jakarta.persistence.*;
