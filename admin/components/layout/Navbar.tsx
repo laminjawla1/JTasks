@@ -24,6 +24,8 @@ import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { workspaceService } from "@/services/workspaces"
 import { Workspace } from "@/definitions"
+import { projectsService } from "@/services/projects"
+import { toast } from "@/components/ui/toast"
 
 const Navbar = () => {
   const user = userAuthStore((s) => s.user)
@@ -56,13 +58,17 @@ const Navbar = () => {
     ;(async () => {
       try {
         if (projects && projects.length > 0) return
-        const response = await workspaceService.getProjects(activeWorkspace.id)
-        if (!response.ok) {
-          throw new Error(`Error fetching projects: ${response.statusText}`)
-        }
-        const data = await response.json()
-        if (!cancelled) {
+        const response = await projectsService.getAll(activeWorkspace.id)
+        if (response.ok && !cancelled) {
+          const data = await response.json()
           update(data)
+        } else {
+          const data = await response.json()
+          toast.add({
+            type: "error",
+            description: data?.errors.message,
+            priority: "high",
+          })
         }
       } catch (error) {
         console.error("Error fetching projects:", error)

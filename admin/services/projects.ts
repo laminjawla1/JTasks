@@ -1,12 +1,20 @@
+import { UUID } from "crypto"
 import { apiRequest } from "../api"
 import { CreateProject } from "@/app/(admin)/projects/CreateProject"
 
 export const projectsService = {
-  create: (workspaceSlug: string, data: CreateProject) =>
-    apiRequest(`/${workspaceSlug}/projects`, {
+  create: (workspaceId: UUID, data: CreateProject) =>
+    apiRequest(`/workspaces/${workspaceId}/projects`, {
       method: "POST",
       body: data as unknown as BodyInit,
     }),
 
-  getAll: (workspaceSlug: string) => apiRequest(`/${workspaceSlug}/projects`),
+  getAll: (workspaceId: UUID) =>
+    apiRequest(`/workspaces/${workspaceId}/projects`),
+
+  get: (workspaceId: UUID, projectId: UUID) =>
+    apiRequest(`/workspaces/${workspaceId}/projects/${projectId}`),
+
+  getMembers: (workspaceId: UUID, projectId: UUID) =>
+    apiRequest(`/workspaces/${workspaceId}/projects/${projectId}/members`),
 }

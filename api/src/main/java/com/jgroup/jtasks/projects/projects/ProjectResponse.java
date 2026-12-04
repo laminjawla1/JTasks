@@ -5,6 +5,7 @@ import com.jgroup.jtasks.projects.enums.ProjectVisibility;
 import com.jgroup.jtasks.users.UserResponse;
 import com.jgroup.jtasks.workspaces.dto.WorkspaceResponse;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -17,5 +18,7 @@ public record ProjectResponse(
         ProjectStatus status,
         ProjectVisibility visibility,
         LocalDate startDate,
-        LocalDate endDate) {
-}
+        LocalDate endDate,
+        Instant createdAt,
+        Instant updatedAt
+) { }
