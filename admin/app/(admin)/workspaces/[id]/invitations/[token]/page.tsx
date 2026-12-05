@@ -26,7 +26,7 @@ export default function AcceptWorkspaceInvitation() {
   const router = useRouter()
   const [mounted, setMounted] = useState(false)
   const { id, token } = useParams()
-  const { update } = useWorkspaceStore()
+  const { updateWorkspaces } = useWorkspaceStore()
   const [loading, setLoading] = useState(false)
   const [responding, setResponding] = useState<"accept" | "decline" | null>(
     null
@@ -82,7 +82,7 @@ export default function AcceptWorkspaceInvitation() {
           const response = await workspaceService.getAll()
           if (response.ok) {
             const data = await response.json()
-            update(data)
+            updateWorkspaces(data)
           }
         }
         router.push("/workspaces")

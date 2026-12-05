@@ -17,4 +17,14 @@ export const projectsService = {
 
   getMembers: (workspaceId: UUID, projectId: UUID) =>
     apiRequest(`/workspaces/${workspaceId}/projects/${projectId}/members`),
+
+  addMember: (
+    workspaceId: UUID,
+    projectId: UUID,
+    data: { workspaceMemberId: UUID }
+  ) =>
+    apiRequest(`/workspaces/${workspaceId}/projects/${projectId}/members`, {
+      method: "POST",
+      body: data as unknown as BodyInit,
+    }),
 }

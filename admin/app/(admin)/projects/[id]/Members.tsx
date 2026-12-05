@@ -34,31 +34,26 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { toast } from "@/components/ui/toast"
-import { Project, User as JtasksUser, User } from "@/definitions"
+import { Project, ProjectMember, User, WorkspaceMember } from "@/definitions"
 import AddProjectMember from "./AddProjectMember"
 import { projectsService } from "@/services/projects"
 import { useActiveWorkspaceStore } from "@/store/store"
+import { formatTimestamp } from "@/utils"
 
-export type ProjectMember = {
-  id: string
-  user: JtasksUser
-  createdAt: string
-}
+const fullName = (user: User) => `${user.firstName} ${user.lastName}`
 
-const fullName = (user: JtasksUser) => `${user.firstName} ${user.lastName}`
-
-const initials = (user: JtasksUser) =>
+const initials = (user: User) =>
   `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
 
 const Members = ({ project }: { project: Project | null }) => {
-  const [members, setMembers] = useState<User[]>([])
+  const [members, setMembers] = useState<WorkspaceMember[]>([])
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState("")
 
   const { activeWorkspace } = useActiveWorkspaceStore()
 
   const [addOpen, setAddOpen] = useState(false)
-  const [removeTarget, setRemoveTarget] = useState<User | null>(null)
+  const [removeTarget, setRemoveTarget] = useState<ProjectMember | null>(null)
   const [removing, setRemoving] = useState(false)
 
   const isPrivate = project?.visibility === "PRIVATE"
@@ -131,8 +126,8 @@ const Members = ({ project }: { project: Project | null }) => {
     if (!q) return members
     return members.filter(
       (m) =>
-        fullName(m).toLowerCase().includes(q) ||
-        m.email?.toLowerCase().includes(q)
+        fullName(m.user).toLowerCase().includes(q) ||
+        m.user.email?.toLowerCase().includes(q)
     )
   }, [members, search])
 
@@ -181,7 +176,7 @@ const Members = ({ project }: { project: Project | null }) => {
               <DialogDescription>
                 Are you sure you want to remove{" "}
                 <span className="font-medium text-foreground">
-                  {fullName(removeTarget)}
+                  {fullName(removeTarget.user)}
                 </span>{" "}
                 from this project? They will lose access immediately.
               </DialogDescription>
@@ -267,33 +262,35 @@ const Members = ({ project }: { project: Project | null }) => {
                           <div className="flex items-center gap-3">
                             <Avatar>
                               <AvatarFallback>
-                                {initials(member)}
+                                {initials(member.user)}
                               </AvatarFallback>
                             </Avatar>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
                                 <p className="truncate font-medium">
-                                  {fullName(member)}
+                                  {fullName(member.user)}
                                 </p>
                                 {isLead && (
                                   <Badge variant="secondary">Lead</Badge>
                                 )}
                               </div>
                               <p className="truncate text-xs text-muted-foreground">
-                                {member.email}
+                                {member.user.email}
                               </p>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell className="text-muted-foreground">
-                          {new Date(member.createdAt).toLocaleDateString()}
+                          {formatTimestamp(member.createdAt, {
+                            style: "relative",
+                          })}
                         </TableCell>
                         <TableCell className="pr-4 text-right">
                           <Button
                             variant="ghost"
                             size="icon-sm"
                             disabled={isLead}
-                            aria-label={`Remove ${fullName(member)}`}
+                            aria-label={`Remove ${fullName(member.user)} from this project`}
                             title={
                               isLead
                                 ? "The project lead can't be removed"

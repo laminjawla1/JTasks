@@ -8,22 +8,17 @@ export interface AuthStore {
   updateUser: (user: User) => void
 }
 
-export interface WorkspaceMemberStore {
-  members: WorkspaceMember[]
-  update: (members: WorkspaceMember[]) => void
-}
-
 export interface WorkspaceStore {
   workspaces: Workspace[]
-  update: (workspaces: Workspace[]) => void
+  updateWorkspaces: (workspaces: Workspace[]) => void
 }
 
 export interface ActiveWorkspaceStore {
   activeWorkspace: Workspace | null
-  setActiveWorkspace: (workspace: Workspace) => void
+  setActiveWorkspace: (workspace: Workspace | null) => void
 }
 
 export interface ProjectStore {
   projects: Project[]
-  update: (projects: Project[]) => void
+  updateProjects: (projects: Project[]) => void
 }

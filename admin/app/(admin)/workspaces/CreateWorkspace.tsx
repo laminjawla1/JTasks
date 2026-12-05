@@ -43,7 +43,7 @@ const CreateWorkspace = ({ open, setOpen }: CreateWorkspaceProps) => {
   const [description, setDescription] = useState<string>("")
   const [errors, setErrors] = useState<FormErrors>({})
 
-  const { workspaces, update } = useWorkspaceStore()
+  const { workspaces, updateWorkspaces } = useWorkspaceStore()
 
   const createWorkspace = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -59,7 +59,7 @@ const CreateWorkspace = ({ open, setOpen }: CreateWorkspaceProps) => {
           type: "success",
           description: "Workspace created successfully",
         })
-        update([workspace, ...workspaces])
+        updateWorkspaces([workspace, ...workspaces])
         setOpen(false)
       } else {
         console.log("Unable to create a workspace")

@@ -62,3 +62,7 @@ export interface WorkspaceInvitation extends BaseEntity {
 }
 
 export type FormErrors = Record<string, string>
+
+export interface ProjectMember extends BaseEntity {
+  user: User
+}

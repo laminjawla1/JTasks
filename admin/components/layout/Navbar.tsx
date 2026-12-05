@@ -34,7 +34,7 @@ const Navbar = () => {
   const storedProjectId = useContextStore((s) =>
     activeWorkspace ? s.projectByWorkspace[activeWorkspace.id] : undefined
   )
-  const { projects, update } = useProjectsStore()
+  const { projects, updateProjects } = useProjectsStore()
   const [loading, setLoading] = useState(false)
 
   const { workspaces } = useWorkspaceStore()
@@ -61,7 +61,7 @@ const Navbar = () => {
         const response = await projectsService.getAll(activeWorkspace.id)
         if (response.ok && !cancelled) {
           const data = await response.json()
-          update(data)
+          updateProjects(data)
         } else {
           const data = await response.json()
           toast.add({

@@ -81,7 +81,6 @@ const CreateProject = ({
   const [visibility, setVisibility] = useState<string>("PRIVATE")
   const [errors, setErrors] = useState<FormErrors>({})
 
-  // The API only accepts today or later for both dates
   const today = new Date().toISOString().slice(0, 10)
   const endMin = startDate ? startDate.toISOString().slice(0, 10) : today
 

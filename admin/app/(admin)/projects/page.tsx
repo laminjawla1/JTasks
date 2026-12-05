@@ -22,7 +22,7 @@ import Link from "next/link"
 import { formatTimestamp } from "@/utils"
 
 const Projects = () => {
-  const { projects, update } = useProjectsStore()
+  const { projects, updateProjects } = useProjectsStore()
   const [createProject, setCreateProject] = useState(false)
 
   const fullName = (user: JtasksUser) => `${user.firstName} ${user.lastName}`
@@ -37,7 +37,7 @@ const Projects = () => {
           onOpenChange={setCreateProject}
           onCreate={(project: Project) => {
             setCreateProject(false)
-            update([project, ...projects])
+            updateProjects([project, ...projects])
           }}
         />
       )}

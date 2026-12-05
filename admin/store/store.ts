@@ -1,13 +1,12 @@
 "use client"
 
 import { create } from "zustand"
-import { Project, User, Workspace, WorkspaceMember } from "@/definitions"
+import { Project, User, Workspace } from "@/definitions"
 import Cookies from "js-cookie"
 import {
   ActiveWorkspaceStore,
   AuthStore,
   ProjectStore,
-  WorkspaceMemberStore,
   WorkspaceStore,
 } from "./definitions"
 import { persist } from "zustand/middleware"
@@ -16,7 +15,7 @@ export const useProjectsStore = create<ProjectStore>()(
   persist(
     (set) => ({
       projects: [],
-      update: (projects: Project[]) => set({ projects }),
+      updateProjects: (projects: Project[]) => set({ projects }),
     }),
     { name: "projects" }
   )
@@ -37,7 +36,7 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
   persist(
     (set) => ({
       workspaces: [],
-      update: (workspaces: Workspace[]) => set({ workspaces }),
+      updateWorkspaces: (workspaces: Workspace[]) => set({ workspaces }),
     }),
     { name: "workspaces" }
   )

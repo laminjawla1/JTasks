@@ -32,11 +32,11 @@ import { FormErrors, Project, User, WorkspaceMember } from "@/definitions"
 import { workspaceMemberService } from "@/services/workspaceMembers"
 import { useActiveWorkspaceStore } from "@/store/store"
 import { UUID } from "crypto"
-import { ProjectMember } from "./Members"
+import { projectsService } from "@/services/projects"
 
 interface AddProjectMemberProps {
   project: Project
-  members: User[]
+  members: WorkspaceMember[]
   open: boolean
   setOpen: (state: boolean) => void
   onAdded: () => void
@@ -80,7 +80,7 @@ const AddProjectMember = ({
   }, [activeWorkspace?.id])
 
   const items = useMemo(() => {
-    const existing = new Set(members.map((m) => m.user.id))
+    const existing = new Set(members.map((m) => m.id))
     return workspaceMembers
       .filter((m) => !existing.has(m.user.id))
       .map((m) => ({
@@ -91,13 +91,17 @@ const AddProjectMember = ({
 
   const addMember = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (!workspaceMemberId) return
+    if (!workspaceMemberId || !activeWorkspace) return
     try {
       setLoading(true)
       setErrors({})
-      const response = await projectMemberService.add(project.id, {
-        workspaceMemberId: workspaceMemberId as UUID,
-      })
+      const response = await projectsService.addMember(
+        activeWorkspace.id,
+        project.id,
+        {
+          workspaceMemberId: workspaceMemberId as UUID,
+        }
+      )
       if (response.ok) {
         toast.add({
           type: "success",
@@ -107,14 +111,11 @@ const AddProjectMember = ({
         setOpen(false)
       } else {
         const data = await response.json().catch(() => null)
-        if (data?.errors) setErrors(data.errors)
-        else {
-          toast.add({
-            type: "error",
-            description: data?.message || "Unable to add member",
-            priority: "high",
-          })
-        }
+        console.log(data.errors.message)
+        toast.add({
+          type: "error",
+          description: data.errors.message || "Unable to add member",
+        })
       }
     } catch (error) {
       console.error(error)

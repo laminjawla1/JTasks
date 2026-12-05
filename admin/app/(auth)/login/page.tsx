@@ -27,7 +27,7 @@ function LoginForm() {
   const registered = searchParams.get("registered") === "true"
   const callbackUrl = getSafeRedirect(searchParams.get("callbackUrl"))
   const { login } = userAuthStore()
-  const { update } = useWorkspaceStore()
+  const { updateWorkspaces } = useWorkspaceStore()
 
   const [form, setForm] = useState({ email: "", password: "" })
   const [errors, setErrors] = useState<FormErrors>({})
@@ -45,7 +45,7 @@ function LoginForm() {
       const response = await workspaceService.getAll()
       if (!response.ok) return []
       const data = await response.json()
-      update(data)
+      updateWorkspaces(data)
     } catch (error) {
       console.error(error)
     } finally {
