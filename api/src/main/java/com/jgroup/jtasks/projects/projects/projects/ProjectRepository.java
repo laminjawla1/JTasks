@@ -1,4 +1,4 @@
-package com.jgroup.jtasks.projects.projects;
+package com.jgroup.jtasks.projects.projects.projects;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

@@ -3,7 +3,6 @@ package com.jgroup.jtasks.workspaces.domains;
 import com.jgroup.jtasks.commons.BaseEntity;
 import com.jgroup.jtasks.workspaces.enums.WorkspaceStatus;
 import com.jgroup.jtasks.workspaces.dto.WorkspaceResponse;
-import com.jgroup.jtasks.projects.enums.ProjectVisibility;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,9 +33,5 @@ public class Workspace extends BaseEntity {
 
     public WorkspaceResponse response() {
         return new WorkspaceResponse(getId(), name, description, slug, status, getCreatedAt(), getUpdatedAt());
-    }
-
-    public String log() {
-        return "(%s - %s - %s)".formatted(getId(), name, description);
     }
 }

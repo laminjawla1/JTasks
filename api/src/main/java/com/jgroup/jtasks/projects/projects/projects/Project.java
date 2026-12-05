@@ -1,8 +1,9 @@
-package com.jgroup.jtasks.projects.projects;
+package com.jgroup.jtasks.projects.projects.projects;
 
 import com.jgroup.jtasks.commons.BaseEntity;
 import com.jgroup.jtasks.projects.enums.ProjectStatus;
 import com.jgroup.jtasks.projects.enums.ProjectVisibility;
+import com.jgroup.jtasks.projects.projects.members.ProjectMember;
 import com.jgroup.jtasks.users.User;
 import com.jgroup.jtasks.workspaces.domains.Workspace;
 import jakarta.persistence.*;
@@ -40,13 +41,8 @@ public class Project extends BaseEntity {
 
     private LocalDate endDate;
 
-    @ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE })
-    @JoinTable(
-            name = "project_members",
-            joinColumns = @JoinColumn(name = "project_id"),
-            inverseJoinColumns = @JoinColumn(name = "member_id")
-    )
-    private Set<User> members = new HashSet<>();
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProjectMember> members = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
     private ProjectVisibility visibility;
@@ -67,8 +63,7 @@ public class Project extends BaseEntity {
         );
     }
 
-    public void addMember(User user) {
-        this.members.add(user);
-        user.getProjects().add(this);
+    public void addMember(ProjectMember member) {
+        this.members.add(member);
     }
 }

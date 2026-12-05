@@ -1,8 +1,7 @@
-package com.jgroup.jtasks.projects.projects;
+package com.jgroup.jtasks.projects.projects.projects;
 
 import com.jgroup.jtasks.projects.dto.ProjectRequest;
 import com.jgroup.jtasks.users.User;
-import com.jgroup.jtasks.users.UserResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -79,16 +78,5 @@ public class ProjectController {
     public ResponseEntity<Void> delete(@PathVariable UUID workspaceId, @PathVariable UUID projectId) {
         projectService.delete(workspaceId, projectId);
         return ResponseEntity.noContent().build();
-    }
-
-    @GetMapping("/{projectId}/members")
-    @PreAuthorize("""
-        @workspaceAuthorizationService.hasPrivilege(
-            authentication.principal.id, #workspaceId,
-            T(com.jgroup.jtasks.authorization.privileges.Privileges).PROJECTS_MEMBERS_READ
-        )
-    """)
-    public ResponseEntity<List<UserResponse>> getMembers(@PathVariable UUID workspaceId, @PathVariable UUID projectId) {
-        return ResponseEntity.ok(projectService.getMembers(workspaceId, projectId));
     }
 }

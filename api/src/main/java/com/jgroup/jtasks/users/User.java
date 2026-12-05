@@ -3,8 +3,6 @@ package com.jgroup.jtasks.users;
 import com.jgroup.jtasks.authorization.privileges.Privilege;
 import com.jgroup.jtasks.authorization.roles.Role;
 import com.jgroup.jtasks.commons.BaseEntity;
-import com.jgroup.jtasks.projects.projects.Project;
-import com.jgroup.jtasks.projects.domains.Task;
 import com.jgroup.jtasks.workspaces.domains.WorkspaceMember;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -42,19 +40,11 @@ public class User extends BaseEntity implements UserDetails {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkspaceMember> memberships = new HashSet<>();
 
-
-    @ManyToMany(mappedBy = "assignees", fetch = FetchType.LAZY)
-    private Set<Task> tasks = new HashSet<>();
-
-    @ManyToMany(mappedBy = "members", fetch = FetchType.LAZY)
-    private Set<Project> projects = new HashSet<>();
-
     public UserResponse response() {
         return new UserResponse(getId(), firstName, lastName, email, emailVerified, status, getCreatedAt(), getUpdatedAt());
     }
 
     @Override
-    @SuppressWarnings("NullableProblems")
     public Collection<? extends GrantedAuthority> getAuthorities() {
         Set<Role> roles = new HashSet<>();
         for (var membership : memberships) {
@@ -74,7 +64,6 @@ public class User extends BaseEntity implements UserDetails {
     }
 
     @Override
-    @SuppressWarnings("NullableProblems")
     public String getUsername() {
         return email;
     }

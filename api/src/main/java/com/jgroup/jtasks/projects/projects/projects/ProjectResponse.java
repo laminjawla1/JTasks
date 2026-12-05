@@ -1,4 +1,4 @@
-package com.jgroup.jtasks.projects.projects;
+package com.jgroup.jtasks.projects.projects.projects;
 
 import com.jgroup.jtasks.projects.enums.ProjectStatus;
 import com.jgroup.jtasks.projects.enums.ProjectVisibility;

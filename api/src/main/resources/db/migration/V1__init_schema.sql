@@ -134,7 +134,7 @@ CREATE TABLE projects
     name            VARCHAR(255)    NOT NULL,
     description     TEXT,
     workspace_id    UUID            NOT NULL,
-    lead_id         UUID            NOT NULL,
+    lead_id         UUID,
     status          VARCHAR(50)     NOT NULL    DEFAULT 'PENDING',
     visibility      VARCHAR(50)     NOT NULL,
     created_at      TIMESTAMPTZ     NOT NULL    DEFAULT now(),
@@ -154,11 +154,18 @@ CREATE INDEX idx_projects_status ON projects (status);
 
 CREATE TABLE project_members
 (
-    project_id UUID NOT NULL,
-    member_id  UUID NOT NULL,
+    id              UUID            NOT NULL,
+    user_id         UUID            NOT NULL,
+    project_id      UUID            NOT NULL,
+    created_at      TIMESTAMPTZ     NOT NULL    DEFAULT now(),
+    updated_at      TIMESTAMPTZ     NOT NULL    DEFAULT now(),
 
-    CONSTRAINT pk_project_members PRIMARY KEY (project_id, member_id)
+    CONSTRAINT pk_project_members_id PRIMARY KEY (id),
+    CONSTRAINT fk_project_members_user_id FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT fk__project_members_project_id FOREIGN KEY (project_id) REFERENCES projects(id)
 );
+CREATE INDEX idx_project_members_user_id ON users(id);
+CREATE INDEX idx_project_members_project_id ON projects(id);
 
 
 CREATE TABLE boards

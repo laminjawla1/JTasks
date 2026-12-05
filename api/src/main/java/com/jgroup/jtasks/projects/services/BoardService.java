@@ -4,7 +4,7 @@ import com.jgroup.jtasks.projects.domains.Board;
 import com.jgroup.jtasks.projects.repositories.BoardRepository;
 import com.jgroup.jtasks.projects.dto.BoardRequest;
 import com.jgroup.jtasks.projects.dto.BoardResponse;
-import com.jgroup.jtasks.projects.projects.ProjectRepository;
+import com.jgroup.jtasks.projects.projects.projects.ProjectRepository;
 import com.jgroup.jtasks.users.User;
 import com.jgroup.jtasks.users.UserRepository;
 import com.jgroup.jtasks.workspaces.repositories.WorkspaceMemberRepository;
